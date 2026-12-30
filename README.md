@@ -2,7 +2,7 @@
 
 FillingLens is a reusable, client-side corporate filing intelligence web application built for the FileSure take-home assessment.
 
-> **Live Demo:** _Deploy `dist/` (Vercel / Netlify / GitHub Pages) and add the public URL here._
+> **Live Demo:** [https://filling-lens-wine.vercel.app/](https://filling-lens-wine.vercel.app/)
 
 ## Problem Statement
 

@@ -3,7 +3,6 @@ import { ChevronDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import type { NormalizedFilingRecord, ProcessedDatasetResult } from '../../types/normalization';
 import { formatInrCompact } from '../../utils';
 import { Badge, type BadgeVariant } from '../ui/Badge';
-import { Card } from '../ui/Card';
 import { SectionHeading } from '../ui/SectionHeading';
 
 export interface FilingExplorerSectionProps {
@@ -182,7 +181,11 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
   };
 
   return (
-    <section id="explorer" aria-labelledby="explorer-heading" className="scroll-mt-16 space-y-5">
+    <section
+      id="explorer"
+      aria-labelledby="explorer-heading"
+      className="scroll-mt-16 space-y-5 border-t border-border-subtle pt-10"
+    >
       <SectionHeading
         id="explorer-heading"
         eyebrow="Full Record Traceability"
@@ -190,9 +193,9 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
         description="Search and filter every source record—including removed duplicates, superseded revisions, and flagged filings. Expand any row to compare normalized vs. original values."
       />
 
-      {/* Search & Multi-Facet Filter Bar */}
-      <Card className="p-4">
-        <div className="grid gap-3 md:grid-cols-12">
+      {/* Integrated Toolbar (No outer floating card) */}
+      <div className="space-y-3">
+        <div className="grid gap-2.5 md:grid-cols-12">
           <div className="relative md:col-span-5">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
@@ -283,10 +286,10 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
             </button>
           ) : null}
         </div>
-      </Card>
+      </div>
 
-      {/* Expandable Records Table */}
-      <Card className="overflow-hidden">
+      {/* Flush Expandable Records Ledger */}
+      <div className="overflow-hidden border-y border-border-subtle">
         {pageRecords.length === 0 ? (
           <p className="p-8 text-center text-sm text-ink-secondary">
             No filings match your current search and filter criteria.
@@ -540,7 +543,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
             </button>
           </div>
         </div>
-      </Card>
+      </div>
     </section>
   );
 }

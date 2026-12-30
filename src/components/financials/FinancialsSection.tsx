@@ -16,7 +16,6 @@ import { AlertTriangle } from 'lucide-react';
 import type { FinancialAnalyticsReport, YearlyFinancialPoint } from '../../types/analytics';
 import { formatInrCompact, formatSignedPct } from '../../utils';
 import { Badge, type BadgeVariant } from '../ui/Badge';
-import { Card, CardHeader } from '../ui/Card';
 import { SectionHeading } from '../ui/SectionHeading';
 
 export interface FinancialsSectionProps {
@@ -139,7 +138,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
     <section
       id="financials"
       aria-labelledby="financials-heading"
-      className="scroll-mt-16 space-y-6"
+      className="scroll-mt-16 space-y-8 border-t border-border-subtle pt-10"
     >
       <SectionHeading
         id="financials-heading"
@@ -186,21 +185,21 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
         }
       />
 
-      {/* Recharts Interactive Card */}
-      <Card>
-        <CardHeader
-          title={
-            chartMode === 'revenue_profit'
+      {/* Flat Workspace Chart Area */}
+      <div className="space-y-3 border-t border-border-subtle pt-5">
+        <div>
+          <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
+            {chartMode === 'revenue_profit'
               ? 'Annual Revenue & Net Profit (INR)'
-              : 'Annual Net Profit Margin (%)'
-          }
-          subtitle={
-            chartMode === 'revenue_profit'
-              ? 'Revenue in brand purple; net profit in emerald (positive) or rose (loss). Flagged years are shown with amber borders.'
-              : 'Line breaks cleanly across missing or unresolved financial years without interpolation.'
-          }
-        />
-        <div className="px-3 py-5 sm:px-5">
+              : 'Annual Net Profit Margin (%)'}
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            {chartMode === 'revenue_profit'
+              ? 'Revenue in brand purple; net profit in emerald (positive) or rose (loss). Flagged years appear in amber.'
+              : 'Line breaks cleanly across missing or unresolved financial years without interpolation.'}
+          </p>
+        </div>
+        <div className="py-2">
           {chartData.length === 0 ? (
             <p className="py-12 text-center text-sm text-ink-secondary">
               No resolved Accounts filings are available to chart.
@@ -323,7 +322,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
           </p>
 
           {/* Accessible Color Key */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle px-2 pt-3 text-xs text-ink-secondary">
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle pt-3 text-xs text-ink-muted">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-xs bg-brand-600" aria-hidden="true" />
               Revenue
@@ -340,20 +339,23 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
               <span className="h-2.5 w-2.5 rounded-xs bg-amber-600" aria-hidden="true" />
               Flagged / Needs Verification
             </span>
-            <span className="inline-flex items-center gap-1.5 text-ink-muted">
-              Blank slot / line break = Missing or unresolved year
-            </span>
+            <span>Blank slot / line break = Missing or unresolved year</span>
           </div>
         </div>
-      </Card>
+      </div>
 
-      {/* Accessible Financial Data Table */}
-      <Card className="overflow-hidden">
-        <CardHeader
-          title="Year-by-Year Financial Table"
-          subtitle="All monetary figures normalized to INR. Click any source ID to inspect the unmodified record."
-        />
-        <div className="overflow-x-auto">
+      {/* Flush Ledger Financial Data Table */}
+      <div className="space-y-3">
+        <div>
+          <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
+            Year-by-Year Financial Ledger
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            All monetary figures normalized to INR. Click any source ID to inspect the unmodified
+            record.
+          </p>
+        </div>
+        <div className="overflow-x-auto border-y border-border-subtle">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-surface-subtle/70 text-[11px] font-semibold tracking-wider text-ink-secondary uppercase">
@@ -447,7 +449,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
     </section>
   );
 }

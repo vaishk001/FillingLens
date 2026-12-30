@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Badge, type BadgeVariant } from './Badge';
-import { Card } from './Card';
 
 export interface MetricCardProps {
   label: string;
@@ -13,6 +12,10 @@ export interface MetricCardProps {
   icon?: ReactNode;
 }
 
+/**
+ * Clean flat KPI cell designed to sit inside a hairline-divided ledger strip
+ * rather than as an isolated floating box.
+ */
 export function MetricCard({
   label,
   value,
@@ -24,27 +27,31 @@ export function MetricCard({
   icon,
 }: MetricCardProps) {
   return (
-    <Card className="flex h-full flex-col justify-between p-5">
+    <div className="flex h-full min-w-0 flex-col justify-between py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0">
       <div>
-        <div className="flex items-start justify-between gap-2">
-          <span className="text-xs font-medium tracking-wide text-ink-secondary uppercase">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
             {label}
           </span>
           {icon ? (
-            <span className="text-brand-700" aria-hidden="true">
+            <span className="text-brand-700/80" aria-hidden="true">
               {icon}
             </span>
           ) : null}
         </div>
-        <p className="tabular-nums mt-2.5 text-2xl font-semibold tracking-tight text-ink-primary">
+        <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-ink-primary sm:text-[26px]">
           {value}
         </p>
         {subtext ? <p className="mt-1 text-xs leading-5 text-ink-secondary">{subtext}</p> : null}
       </div>
 
       {statusLabel || sourceId ? (
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border-subtle pt-3">
-          {statusLabel ? <Badge variant={statusVariant}>{statusLabel}</Badge> : null}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {statusLabel ? (
+            <Badge variant={statusVariant} className="text-[11px]">
+              {statusLabel}
+            </Badge>
+          ) : null}
           {sourceId ? (
             onSelectSource ? (
               <button
@@ -52,7 +59,7 @@ export function MetricCard({
                 onClick={() => {
                   onSelectSource(sourceId);
                 }}
-                className="cursor-pointer rounded-md border border-brand-200 bg-white px-2 py-0.5 font-mono text-xs font-medium text-brand-800 transition-colors hover:bg-brand-50"
+                className="cursor-pointer font-mono text-[11px] font-medium text-brand-700 underline decoration-brand-200 underline-offset-2 transition-colors hover:text-brand-950"
               >
                 [{sourceId}]
               </button>
@@ -62,6 +69,6 @@ export function MetricCard({
           ) : null}
         </div>
       ) : null}
-    </Card>
+    </div>
   );
 }

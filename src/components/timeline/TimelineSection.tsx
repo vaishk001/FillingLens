@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Building2,
-  CalendarDays,
   Coins,
   FileSpreadsheet,
   FileText,
@@ -12,7 +11,6 @@ import {
 import type { RevisionHistoryEntry } from '../../types/processing';
 import type { TimelineEvent } from '../../types/storytelling';
 import { Badge } from '../ui/Badge';
-import { Card } from '../ui/Card';
 import { SectionHeading } from '../ui/SectionHeading';
 
 export interface TimelineSectionProps {
@@ -58,17 +56,17 @@ function getEventCategory(form: string): Exclude<TimelineCategory, 'all'> {
 function getCategoryIcon(category: Exclude<TimelineCategory, 'all'>) {
   switch (category) {
     case 'financials':
-      return <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />;
+      return <FileSpreadsheet className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
     case 'incorporation':
-      return <Building2 className="h-3.5 w-3.5" aria-hidden="true" />;
+      return <Building2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
     case 'leadership':
-      return <Users className="h-3.5 w-3.5" aria-hidden="true" />;
+      return <Users className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
     case 'funding':
-      return <Coins className="h-3.5 w-3.5" aria-hidden="true" />;
+      return <Coins className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
     case 'loans':
-      return <Landmark className="h-3.5 w-3.5" aria-hidden="true" />;
+      return <Landmark className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
     case 'annual_returns':
-      return <FileText className="h-3.5 w-3.5" aria-hidden="true" />;
+      return <FileText className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
   }
 }
 
@@ -112,19 +110,23 @@ export function TimelineSection({
   }, [timeline, selectedCategory]);
 
   return (
-    <section id="timeline" aria-labelledby="timeline-heading" className="scroll-mt-16 space-y-5">
+    <section
+      id="timeline"
+      aria-labelledby="timeline-heading"
+      className="scroll-mt-16 space-y-5 border-t border-border-subtle pt-10"
+    >
       <SectionHeading
         id="timeline-heading"
         eyebrow="Chronology"
         title="Corporate Filing Timeline"
-        description="Sorted chronologically by normalized filing date. Filing dates are shown separately from financial reporting periods so event filings are never confused with annual accounts."
+        description="Ordered by normalized filing date, clearly separating when a form was filed from the financial period it describes."
       />
 
-      {/* Category Filter Bar */}
+      {/* Clean Underline Category Tabs */}
       <div
         role="group"
         aria-label="Filter timeline by filing category"
-        className="flex flex-wrap items-center gap-2"
+        className="flex items-center gap-1 overflow-x-auto border-b border-border-subtle"
       >
         {CATEGORY_OPTIONS.map((option) => {
           const isActive = selectedCategory === option.id;
@@ -137,32 +139,26 @@ export function TimelineSection({
               onClick={() => {
                 setSelectedCategory(option.id);
               }}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'border-brand-700 bg-brand-700 text-white'
-                  : 'border-border-subtle bg-white text-ink-secondary hover:border-border-strong hover:text-ink-primary'
+                  ? 'border-brand-700 text-brand-800'
+                  : 'border-transparent text-ink-secondary hover:text-ink-primary'
               }`}
             >
               <span>{option.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0 text-[10px] font-semibold ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-surface-subtle text-ink-muted'
-                }`}
-              >
-                {count}
-              </span>
+              <span className="tabular-nums text-[11px] text-ink-muted">{count}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Timeline List */}
+      {/* Flush Ledger Timeline Rows */}
       {filteredEvents.length === 0 ? (
-        <Card className="p-6 text-sm text-ink-secondary">
+        <p className="py-6 text-sm text-ink-secondary">
           No active filings match the selected category.
-        </Card>
+        </p>
       ) : (
-        <Card className="divide-y divide-border-subtle overflow-hidden">
+        <div className="divide-y divide-border-subtle border-b border-border-subtle">
           {filteredEvents.map((event) => {
             const category = getEventCategory(event.form);
             const revision = event.filingId ? revisionByActiveId.get(event.filingId) : undefined;
@@ -174,40 +170,36 @@ export function TimelineSection({
             return (
               <div
                 key={`${String(event.sourceIndex)}-${event.filingId ?? event.form}`}
-                className={`flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-start sm:gap-5 sm:px-6 ${
-                  event.hasWarning ? 'bg-amber-50/35' : 'bg-white hover:bg-surface-subtle/35'
+                className={`grid gap-2 py-3.5 sm:grid-cols-[150px_1fr] sm:items-start sm:gap-6 ${
+                  event.hasWarning
+                    ? 'border-l-2 border-l-amber-500 bg-amber-50/35 pl-3'
+                    : 'hover:bg-surface-subtle/40'
                 }`}
               >
-                {/* Left Column: Filing Date (explicitly separated from FY) */}
-                <div className="shrink-0 sm:w-40">
-                  <p className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
-                    Filed Date
-                  </p>
-                  <p className="tabular-nums mt-0.5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
-                    <CalendarDays className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
+                <div className="shrink-0">
+                  <p className="tabular-nums font-mono text-xs font-semibold text-ink-primary">
                     {event.filedDateIso ?? event.rawFiled ?? 'Unavailable'}
                   </p>
-                  {dateWasConverted ? (
-                    <p className="mt-0.5 text-[11px] text-ink-muted">Raw: {event.rawFiled}</p>
-                  ) : null}
+                  <p className="text-[10px] text-ink-muted">
+                    Filed date{dateWasConverted ? ` (raw: ${event.rawFiled ?? ''})` : ''}
+                  </p>
                 </div>
 
-                {/* Right Column: Filing Details, FY Period Badge, Source Link */}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="info">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-primary">
                         {getCategoryIcon(category)}
                         {event.form}
-                      </Badge>
+                      </span>
 
                       {event.financialYear ? (
-                        <Badge variant={event.isFinancialYearDerived ? 'info' : 'reported'}>
+                        <span className="text-xs text-ink-muted">
                           FY {event.financialYear}{' '}
                           {event.isFinancialYearDerived ? '(derived)' : '(reported)'}
-                        </Badge>
+                        </span>
                       ) : (
-                        <Badge variant="missing">No FY assigned</Badge>
+                        <span className="text-xs text-ink-muted">No FY assigned</span>
                       )}
 
                       {revision ? (
@@ -234,19 +226,19 @@ export function TimelineSection({
                         onClick={() => {
                           onSelectSource(event.filingId ?? '');
                         }}
-                        className="cursor-pointer rounded border border-brand-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-brand-800 transition-colors hover:bg-brand-50"
+                        className="cursor-pointer font-mono text-[11px] font-medium text-brand-700 underline decoration-brand-200 underline-offset-2 transition-colors hover:text-brand-950"
                       >
                         [{event.filingId}]
                       </button>
                     ) : null}
                   </div>
 
-                  <p className="mt-2 text-sm leading-6 text-ink-secondary">{event.summary}</p>
+                  <p className="mt-1 text-sm leading-6 text-ink-secondary">{event.summary}</p>
                 </div>
               </div>
             );
           })}
-        </Card>
+        </div>
       )}
     </section>
   );

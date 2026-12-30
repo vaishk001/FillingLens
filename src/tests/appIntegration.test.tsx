@@ -176,7 +176,9 @@ describe('FillingLens end-to-end user journeys', () => {
 
     // Close modal & restore sample dataset
     fireEvent.click(screen.getByRole('button', { name: 'Close Analyze Another Company dialog' }));
-    fireEvent.click(screen.getByRole('button', { name: /Restore Sample Dataset/i }));
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Restore Sample Dataset/i })[0] as HTMLElement
+    );
 
     await waitFor(() => {
       expect(
