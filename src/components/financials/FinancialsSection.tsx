@@ -60,9 +60,9 @@ function FinancialTooltip({
   const badge = getStatusBadge(point);
 
   return (
-    <div className="min-w-52 rounded-xl border border-border-strong bg-white p-3.5 text-xs shadow-md">
-      <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-2">
-        <span className="font-semibold text-ink-primary">FY {point.financialYear}</span>
+    <div className="min-w-52 rounded-2xl border border-white/20 bg-slate-950/94 p-3.5 text-xs shadow-2xl backdrop-blur-xl">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+        <span className="font-semibold text-white">FY {point.financialYear}</span>
         <Badge variant={badge.variant}>{badge.label}</Badge>
       </div>
 
@@ -75,31 +75,31 @@ function FinancialTooltip({
       ) : (
         <dl className="mt-2 space-y-1.5">
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-secondary">Revenue</dt>
-            <dd className="tabular-nums font-semibold text-ink-primary">
+            <dt className="text-ink-muted">Revenue</dt>
+            <dd className="tabular-nums font-semibold text-white">
               {point.revenueInr !== null ? formatInrCompact(point.revenueInr) : 'Unavailable'}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-secondary">Net Profit</dt>
+            <dt className="text-ink-muted">Net Profit</dt>
             <dd
               className={`tabular-nums font-semibold ${
                 point.profitInr !== null && point.profitInr < 0
-                  ? 'text-rose-700'
-                  : 'text-emerald-700'
+                  ? 'text-rose-300'
+                  : 'text-emerald-300'
               }`}
             >
               {point.profitInr !== null ? formatInrCompact(point.profitInr) : 'Unavailable'}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-secondary">Margin</dt>
+            <dt className="text-ink-muted">Margin</dt>
             <dd className="tabular-nums font-medium text-ink-primary">
               {point.profitMarginPct !== null ? `${point.profitMarginPct.toFixed(2)}%` : '—'}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-secondary">YoY Revenue</dt>
+            <dt className="text-ink-muted">YoY Revenue</dt>
             <dd className="tabular-nums font-medium text-ink-primary">
               {point.yoyRevenueGrowthPct !== null
                 ? formatSignedPct(point.yoyRevenueGrowthPct)
@@ -107,13 +107,13 @@ function FinancialTooltip({
             </dd>
           </div>
           {point.source?.filingId ? (
-            <div className="flex justify-between gap-4 border-t border-border-subtle pt-1.5">
+            <div className="flex justify-between gap-4 border-t border-white/10 pt-1.5">
               <dt className="text-ink-muted">Source</dt>
-              <dd className="font-mono text-brand-800">[{point.source.filingId}]</dd>
+              <dd className="font-mono text-cyan-300">[{point.source.filingId}]</dd>
             </div>
           ) : null}
           {point.hasAnomalyWarning ? (
-            <p className="mt-1 rounded bg-amber-50 px-2 py-1 text-[11px] leading-4 text-amber-900">
+            <p className="mt-1 rounded-lg border border-amber-400/30 bg-amber-500/15 px-2 py-1 text-[11px] leading-4 text-amber-200">
               Flagged for verification — shown as reported.
             </p>
           ) : null}
@@ -145,7 +145,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
           <div
             role="tablist"
             aria-label="Chart view"
-            className="inline-flex rounded-lg border border-border-subtle bg-surface-subtle p-1"
+            className="inline-flex rounded-xl border border-white/15 bg-slate-950/65 p-1 backdrop-blur-xs"
           >
             <button
               type="button"
@@ -154,10 +154,10 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
               onClick={() => {
                 setChartMode('revenue_profit');
               }}
-              className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
                 chartMode === 'revenue_profit'
-                  ? 'bg-white text-brand-800 shadow-xs'
-                  : 'text-ink-secondary hover:text-ink-primary'
+                  ? 'bg-emerald-500/20 text-emerald-200 shadow-[inset_0_0_0_1px_rgba(52,211,153,0.4)]'
+                  : 'text-ink-muted hover:text-white'
               }`}
             >
               Revenue &amp; Profit
@@ -169,10 +169,10 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
               onClick={() => {
                 setChartMode('margin');
               }}
-              className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
                 chartMode === 'margin'
-                  ? 'bg-white text-brand-800 shadow-xs'
-                  : 'text-ink-secondary hover:text-ink-primary'
+                  ? 'bg-cyan-500/20 text-cyan-200 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.4)]'
+                  : 'text-ink-muted hover:text-white'
               }`}
             >
               Net Profit Margin
@@ -181,17 +181,17 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
         }
       />
 
-      {/* Glassmorphism Chart Panel */}
-      <div className="glass-panel space-y-3 rounded-2xl p-5 sm:p-6">
+      {/* Dark Glass Chart Panel */}
+      <div className="glass-panel space-y-3 rounded-3xl p-5 sm:p-6">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
+          <h3 className="text-sm font-semibold tracking-tight text-white">
             {chartMode === 'revenue_profit'
               ? 'Annual Revenue & Net Profit (INR)'
               : 'Annual Net Profit Margin (%)'}
           </h3>
           <p className="mt-0.5 text-xs text-ink-muted">
             {chartMode === 'revenue_profit'
-              ? 'Revenue in brand purple; net profit in emerald (positive) or rose (loss). Flagged years appear in amber.'
+              ? 'Revenue in cyan-violet; net profit in emerald (positive) or rose (loss). Flagged years appear in amber.'
               : 'Line breaks cleanly across missing or unresolved financial years without interpolation.'}
           </p>
         </div>
@@ -204,30 +204,37 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
             <div className="h-80 w-full" aria-label="Revenue and net profit bar chart">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 16, left: 8, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e0ef" vertical={false} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="rgba(148,163,184,0.14)"
+                    vertical={false}
+                  />
                   <XAxis
                     dataKey="financialYear"
-                    tick={{ fill: '#514968', fontSize: 12 }}
-                    axisLine={{ stroke: '#cfc8e2' }}
+                    tick={{ fill: '#cbd5e1', fontSize: 12 }}
+                    axisLine={{ stroke: 'rgba(148,163,184,0.28)' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fill: '#4a4260', fontSize: 11 }}
+                    tick={{ fill: '#94a3b8', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     width={82}
                     tickFormatter={(value: number) => formatInrCompact(value)}
                   />
-                  <ReferenceLine y={0} stroke="#6f6785" strokeWidth={1} />
-                  <Tooltip content={<FinancialTooltip />} />
+                  <ReferenceLine y={0} stroke="rgba(148,163,184,0.4)" strokeWidth={1} />
+                  <Tooltip
+                    content={<FinancialTooltip />}
+                    cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                  />
                   <Bar
                     dataKey="revenueInr"
                     name="Revenue"
                     maxBarSize={36}
                     shape={(props) => {
                       const datum = props.payload as ChartDatum | undefined;
-                      const fill = datum?.point.hasAnomalyWarning ? '#d97706' : '#6d28d9';
-                      return <Rectangle {...props} fill={fill} radius={[4, 4, 0, 0]} />;
+                      const fill = datum?.point.hasAnomalyWarning ? '#f59e0b' : '#22d3ee';
+                      return <Rectangle {...props} fill={fill} radius={[5, 5, 0, 0]} />;
                     }}
                   />
                   <Bar
@@ -238,11 +245,11 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                       const datum = props.payload as ChartDatum | undefined;
                       const fill =
                         datum && datum.profitInr !== null && datum.profitInr < 0
-                          ? '#dc2626'
+                          ? '#fb7185'
                           : datum?.point.hasAnomalyWarning
-                            ? '#f59e0b'
-                            : '#059669';
-                      return <Rectangle {...props} fill={fill} radius={[4, 4, 0, 0]} />;
+                            ? '#fbbf24'
+                            : '#34d399';
+                      return <Rectangle {...props} fill={fill} radius={[5, 5, 0, 0]} />;
                     }}
                   />
                 </BarChart>
@@ -252,27 +259,31 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
             <div className="h-80 w-full" aria-label="Net profit margin line chart">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 10, right: 16, left: 8, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e0ef" vertical={false} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="rgba(148,163,184,0.14)"
+                    vertical={false}
+                  />
                   <XAxis
                     dataKey="financialYear"
-                    tick={{ fill: '#514968', fontSize: 12 }}
-                    axisLine={{ stroke: '#cfc8e2' }}
+                    tick={{ fill: '#cbd5e1', fontSize: 12 }}
+                    axisLine={{ stroke: 'rgba(148,163,184,0.28)' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fill: '#514968', fontSize: 11 }}
+                    tick={{ fill: '#94a3b8', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     width={54}
                     tickFormatter={(value: number) => `${String(value)}%`}
                   />
-                  <ReferenceLine y={0} stroke="#6f6785" strokeDasharray="4 4" />
+                  <ReferenceLine y={0} stroke="rgba(148,163,184,0.4)" strokeDasharray="4 4" />
                   <Tooltip content={<FinancialTooltip />} />
                   <Line
                     type="monotone"
                     dataKey="profitMarginPct"
                     name="Net Margin (%)"
-                    stroke="#6d28d9"
+                    stroke="#34d399"
                     strokeWidth={2.5}
                     connectNulls={false}
                     dot={(dotProps) => {
@@ -284,10 +295,10 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                       }
                       const fill =
                         datum.profitMarginPct < 0
-                          ? '#dc2626'
+                          ? '#fb7185'
                           : datum.point.hasAnomalyWarning
-                            ? '#d97706'
-                            : '#6d28d9';
+                            ? '#fbbf24'
+                            : '#34d399';
                       return (
                         <circle
                           key={`dot-${datum.financialYear}`}
@@ -295,7 +306,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                           cy={cy}
                           r={datum.point.hasAnomalyWarning ? 6 : 4.5}
                           fill={fill}
-                          stroke="#ffffff"
+                          stroke="#091122"
                           strokeWidth={2}
                         />
                       );
@@ -318,21 +329,21 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
           </p>
 
           {/* Accessible Color Key */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle pt-3 text-xs text-ink-muted">
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-3 text-xs text-ink-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-brand-600" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-cyan-400" aria-hidden="true" />
               Revenue
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-emerald-600" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-emerald-400" aria-hidden="true" />
               Profit
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-rose-600" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-rose-400" aria-hidden="true" />
               Net Loss
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-amber-600" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-amber-400" aria-hidden="true" />
               Flagged / Needs Verification
             </span>
             <span>Blank slot / line break = Missing or unresolved year</span>
@@ -340,10 +351,10 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
         </div>
       </div>
 
-      {/* Glassmorphism Ledger Financial Data Table */}
-      <div className="glass-panel space-y-3 overflow-hidden rounded-2xl pt-5">
+      {/* Dark Glass Financial Data Table */}
+      <div className="glass-panel space-y-3 overflow-hidden rounded-3xl pt-5">
         <div className="px-5">
-          <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
+          <h3 className="text-sm font-semibold tracking-tight text-white">
             Year-by-Year Financial Ledger
           </h3>
           <p className="mt-0.5 text-xs text-ink-muted">
@@ -351,10 +362,10 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
             record.
           </p>
         </div>
-        <div className="overflow-x-auto border-t border-border-subtle/70">
+        <div className="overflow-x-auto border-t border-white/10">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-border-subtle bg-surface-subtle/70 text-[11px] font-semibold tracking-wider text-ink-secondary uppercase">
+              <tr className="border-b border-white/10 bg-slate-950/55 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
                 <th className="px-4 py-3 sm:px-5">FY</th>
                 <th className="px-3 py-3">Status</th>
                 <th className="px-3 py-3 text-right">Revenue</th>
@@ -364,7 +375,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                 <th className="px-4 py-3 text-right sm:px-5">Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-white/8">
               {analytics.timeline.map((point) => {
                 const badge = getStatusBadge(point);
                 const isGap = point.status !== 'reported';
@@ -373,13 +384,13 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                     key={point.financialYear}
                     className={
                       isGap
-                        ? 'bg-slate-50/70 text-ink-muted'
+                        ? 'bg-slate-900/40 text-ink-muted'
                         : point.hasAnomalyWarning
-                          ? 'bg-amber-50/40'
-                          : 'bg-white hover:bg-surface-subtle/40'
+                          ? 'bg-amber-500/8 hover:bg-amber-500/12'
+                          : 'transition-colors hover:bg-white/5'
                     }
                   >
-                    <td className="tabular-nums px-4 py-3 font-semibold text-ink-primary sm:px-5">
+                    <td className="tabular-nums px-4 py-3 font-semibold text-white sm:px-5">
                       {point.financialYear}
                     </td>
                     <td className="px-3 py-3">
@@ -390,7 +401,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                         {badge.label}
                       </Badge>
                     </td>
-                    <td className="tabular-nums px-3 py-3 text-right font-medium text-ink-primary">
+                    <td className="tabular-nums px-3 py-3 text-right font-medium text-white">
                       {point.revenueInr !== null ? formatInrCompact(point.revenueInr) : '—'}
                     </td>
                     <td
@@ -398,8 +409,8 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                         point.yoyRevenueGrowthPct === null
                           ? 'text-ink-muted'
                           : point.yoyRevenueGrowthPct < 0
-                            ? 'text-rose-700'
-                            : 'text-emerald-700'
+                            ? 'text-rose-300'
+                            : 'text-emerald-300'
                       }`}
                     >
                       {point.yoyRevenueGrowthPct !== null
@@ -411,8 +422,8 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                         point.profitInr === null
                           ? 'text-ink-muted'
                           : point.profitInr < 0
-                            ? 'text-rose-700'
-                            : 'text-emerald-700'
+                            ? 'text-rose-300'
+                            : 'text-emerald-300'
                       }`}
                     >
                       {point.profitInr !== null
@@ -431,7 +442,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                           onClick={() => {
                             onSelectSource(point.source?.filingId ?? '');
                           }}
-                          className="cursor-pointer rounded border border-brand-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-brand-800 transition-colors hover:bg-brand-50"
+                          className="cursor-pointer rounded border border-cyan-400/35 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-cyan-300 transition-colors hover:bg-cyan-500/20"
                         >
                           [{point.source.filingId}]
                         </button>

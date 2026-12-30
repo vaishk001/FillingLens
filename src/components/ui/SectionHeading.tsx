@@ -13,12 +13,11 @@ export function SectionHeading({ id, eyebrow, title, description, action }: Sect
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow ? (
-          <p className="text-xs font-semibold tracking-wider text-brand-700 uppercase">{eyebrow}</p>
+          <p className="text-xs font-semibold tracking-wider text-emerald-300 uppercase">
+            {eyebrow}
+          </p>
         ) : null}
-        <h2
-          id={id}
-          className="mt-1 text-xl font-semibold tracking-tight text-ink-primary sm:text-2xl"
-        >
+        <h2 id={id} className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">
           {title}
         </h2>
         {description ? (

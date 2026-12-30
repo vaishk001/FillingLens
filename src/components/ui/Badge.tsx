@@ -4,13 +4,13 @@ export type BadgeVariant =
   'reported' | 'revised' | 'missing' | 'suspicious' | 'resolved' | 'info' | 'source';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  reported: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  revised: 'bg-brand-50 text-brand-800 border-brand-200',
-  missing: 'bg-slate-100 text-slate-700 border-slate-300',
-  suspicious: 'bg-amber-50 text-amber-900 border-amber-300',
-  resolved: 'bg-sky-50 text-sky-800 border-sky-200',
-  info: 'bg-surface-subtle text-ink-secondary border-border-subtle',
-  source: 'bg-white text-brand-800 border-brand-200 font-mono',
+  reported: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+  revised: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
+  missing: 'bg-slate-500/15 text-slate-300 border-slate-400/30',
+  suspicious: 'bg-amber-500/15 text-amber-200 border-amber-400/35',
+  resolved: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  info: 'bg-white/8 text-ink-secondary border-white/15',
+  source: 'bg-slate-900/75 text-cyan-300 border-cyan-400/30 font-mono',
 };
 
 export interface BadgeProps {

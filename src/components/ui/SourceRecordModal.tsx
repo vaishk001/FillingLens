@@ -33,20 +33,20 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
       role="dialog"
       aria-modal="true"
       aria-labelledby="source-inspector-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink-primary/40 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-border-subtle bg-white shadow-xl sm:rounded-2xl"
+        className="glass-hero flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl"
         onClick={(event) => {
           event.stopPropagation();
         }}
       >
-        <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/12 px-5 py-4">
           <div className="flex items-center gap-2">
             <h3
               id="source-inspector-title"
-              className="text-sm font-semibold tracking-tight text-ink-primary"
+              className="text-sm font-semibold tracking-tight text-white"
             >
               Source Filing Reference
             </h3>
@@ -56,7 +56,7 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
             type="button"
             onClick={onClose}
             aria-label="Close source filing inspector"
-            className="cursor-pointer rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary"
+            className="cursor-pointer rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -65,17 +65,18 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
         <div className="space-y-4 overflow-y-auto px-5 py-4">
           {matching.length === 0 ? (
             <p className="text-sm text-ink-secondary">
-              No source records found matching filing ID <strong>{filingId}</strong>.
+              No source records found matching filing ID{' '}
+              <strong className="text-white">{filingId}</strong>.
             </p>
           ) : (
             matching.map((record) => (
               <div
                 key={`${String(record.sourceIndex)}-${filingId}`}
-                className="space-y-3 rounded-xl border border-border-subtle bg-surface-subtle/40 p-4"
+                className="space-y-3 rounded-2xl border border-white/12 bg-slate-950/60 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-ink-primary">
+                    <span className="text-sm font-semibold text-white">
                       {record.form ?? 'Unknown Form'}
                     </span>
                     <Badge variant="info">sourceIndex {record.sourceIndex}</Badge>
@@ -95,14 +96,14 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
                 <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
                   <div>
                     <dt className="text-ink-muted">Filed Date (ISO)</dt>
-                    <dd className="tabular-nums mt-0.5 font-medium text-ink-primary">
+                    <dd className="tabular-nums mt-0.5 font-medium text-white">
                       {record.filedDate?.iso ?? 'Unavailable'}
                       {record.filedDate?.wasConverted ? ` (raw: ${record.rawFiled ?? ''})` : ''}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-ink-muted">Financial Year</dt>
-                    <dd className="tabular-nums mt-0.5 font-medium text-ink-primary">
+                    <dd className="tabular-nums mt-0.5 font-medium text-white">
                       {record.financialYear?.label ??
                         (record.derivedFinancialYear
                           ? `${record.derivedFinancialYear.label} (derived)`
@@ -112,7 +113,7 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
                   {record.monetary.revenue ? (
                     <div>
                       <dt className="text-ink-muted">Normalized Revenue</dt>
-                      <dd className="tabular-nums mt-0.5 font-medium text-ink-primary">
+                      <dd className="tabular-nums mt-0.5 font-medium text-white">
                         {formatInrCompact(record.monetary.revenue.valueInr)}
                       </dd>
                     </div>
@@ -120,7 +121,7 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
                   {record.monetary.profit ? (
                     <div>
                       <dt className="text-ink-muted">Normalized Profit</dt>
-                      <dd className="tabular-nums mt-0.5 font-medium text-ink-primary">
+                      <dd className="tabular-nums mt-0.5 font-medium text-white">
                         {formatInrCompact(record.monetary.profit.valueInr)}
                       </dd>
                     </div>
@@ -128,7 +129,7 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
                   {record.monetary.capitalInr ? (
                     <div>
                       <dt className="text-ink-muted">Capital (INR)</dt>
-                      <dd className="tabular-nums mt-0.5 font-medium text-ink-primary">
+                      <dd className="tabular-nums mt-0.5 font-medium text-white">
                         {formatInrCompact(record.monetary.capitalInr.valueInr)}
                       </dd>
                     </div>
@@ -136,7 +137,7 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
                   {record.monetary.raisedInr ? (
                     <div>
                       <dt className="text-ink-muted">Raised (INR)</dt>
-                      <dd className="tabular-nums mt-0.5 font-medium text-ink-primary">
+                      <dd className="tabular-nums mt-0.5 font-medium text-white">
                         {formatInrCompact(record.monetary.raisedInr.valueInr)}
                       </dd>
                     </div>
@@ -144,7 +145,7 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
                   {record.monetary.amountInr ? (
                     <div>
                       <dt className="text-ink-muted">Loan Amount (INR)</dt>
-                      <dd className="tabular-nums mt-0.5 font-medium text-ink-primary">
+                      <dd className="tabular-nums mt-0.5 font-medium text-white">
                         {formatInrCompact(record.monetary.amountInr.valueInr)}
                       </dd>
                     </div>
@@ -155,7 +156,7 @@ export function SourceRecordModal({ records, filingId, onClose }: SourceRecordMo
                   <p className="mb-1 text-[11px] font-medium tracking-wide text-ink-muted uppercase">
                     Original Unmodified JSON
                   </p>
-                  <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-white p-3 font-mono text-[11px] leading-5 text-ink-primary">
+                  <pre className="overflow-x-auto rounded-xl border border-white/10 bg-slate-950/90 p-3 font-mono text-[11px] leading-5 text-emerald-100/90">
                     {JSON.stringify(record.original, null, 2)}
                   </pre>
                 </div>

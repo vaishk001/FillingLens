@@ -104,16 +104,16 @@ export function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip text-ink-primary lg:flex">
-      {/* Subtle Ambient Floating Gradient Orbs */}
+      {/* Subtle Ambient Floating Dark Glow Orbs */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div className="animate-orb absolute -top-28 -left-20 h-96 w-96 rounded-full bg-brand-200/45 blur-3xl" />
-        <div className="animate-orb-delayed absolute top-1/3 -right-24 h-[28rem] w-[28rem] rounded-full bg-indigo-200/40 blur-3xl" />
-        <div className="animate-orb absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-fuchsia-200/30 blur-3xl" />
+        <div className="animate-orb absolute -top-28 -left-20 h-[28rem] w-[28rem] rounded-full bg-emerald-500/12 blur-[100px]" />
+        <div className="animate-orb-delayed absolute top-1/4 -right-24 h-[30rem] w-[30rem] rounded-full bg-indigo-500/14 blur-[110px]" />
+        <div className="animate-orb absolute -bottom-24 left-1/3 h-96 w-96 rounded-full bg-amber-500/10 blur-[110px]" />
       </div>
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-slate-950 focus:shadow-lg"
       >
         Skip to main content
       </a>
@@ -167,21 +167,21 @@ export function App() {
               </div>
             </div>
           ) : loadError ? (
-            <div className="glass-panel flex flex-col gap-3 rounded-2xl border-l-4 border-l-amber-500 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="glass-panel flex flex-col gap-3 rounded-2xl border-l-4 border-l-amber-400 p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <AlertCircle
-                  className="mt-0.5 h-5 w-5 shrink-0 text-amber-800"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-amber-300"
                   aria-hidden="true"
                 />
                 <div>
-                  <h2 className="text-sm font-semibold text-amber-950">Dataset load error</h2>
-                  <p className="mt-1 text-xs leading-5 text-amber-900">{loadError}</p>
+                  <h2 className="text-sm font-semibold text-amber-200">Dataset load error</h2>
+                  <p className="mt-1 text-xs leading-5 text-amber-100/90">{loadError}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleResetDemo}
-                className="shrink-0 cursor-pointer rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 transition-colors hover:bg-amber-100"
+                className="shrink-0 cursor-pointer rounded-lg border border-amber-400/50 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-200 transition-colors hover:bg-amber-500/25"
               >
                 Retry Sample Dataset
               </button>

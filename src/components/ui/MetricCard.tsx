@@ -15,7 +15,7 @@ export interface MetricCardProps {
 }
 
 /**
- * Elevated glassmorphic KPI tile with crisp top accent line and micro-lift hover.
+ * Elevated dark glass KPI tile with subtle top accent line and micro-lift hover.
  */
 export function MetricCard({
   label,
@@ -26,7 +26,7 @@ export function MetricCard({
   sourceId,
   onSelectSource,
   icon,
-  accentClass = 'from-brand-600 to-indigo-500',
+  accentClass = 'from-emerald-400 to-cyan-400',
   animationClass = '',
 }: MetricCardProps) {
   return (
@@ -34,7 +34,7 @@ export function MetricCard({
       className={`glass-tile relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-5 ${animationClass}`}
     >
       <div
-        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accentClass}`}
+        className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${accentClass}`}
         aria-hidden="true"
       />
 
@@ -45,14 +45,14 @@ export function MetricCard({
           </span>
           {icon ? (
             <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/6 text-emerald-300"
               aria-hidden="true"
             >
               {icon}
             </span>
           ) : null}
         </div>
-        <p className="tabular-nums mt-2.5 text-2xl font-bold tracking-tight text-ink-primary sm:text-[28px]">
+        <p className="tabular-nums mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-[28px]">
           {value}
         </p>
         {subtext ? (
@@ -61,7 +61,7 @@ export function MetricCard({
       </div>
 
       {statusLabel || sourceId ? (
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border-subtle/60 pt-3">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-3">
           {statusLabel ? (
             <Badge variant={statusVariant} className="text-[11px]">
               {statusLabel}
@@ -74,7 +74,7 @@ export function MetricCard({
                 onClick={() => {
                   onSelectSource(sourceId);
                 }}
-                className="cursor-pointer font-mono text-[11px] font-medium text-brand-700 underline decoration-brand-200 underline-offset-2 transition-colors hover:text-brand-950"
+                className="cursor-pointer font-mono text-[11px] font-medium text-cyan-300 underline decoration-cyan-400/35 underline-offset-2 transition-colors hover:text-cyan-200"
               >
                 [{sourceId}]
               </button>

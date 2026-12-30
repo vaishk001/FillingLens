@@ -161,20 +161,20 @@ export function AnalyzeCompanyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="analyze-company-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink-primary/40 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-border-subtle bg-white shadow-xl sm:rounded-2xl"
+        className="glass-hero flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl"
         onClick={(event) => {
           event.stopPropagation();
         }}
       >
-        <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/12 px-5 py-4">
           <div>
             <h3
               id="analyze-company-title"
-              className="text-base font-semibold tracking-tight text-ink-primary"
+              className="text-base font-semibold tracking-tight text-white"
             >
               Analyze Another Company
             </h3>
@@ -186,7 +186,7 @@ export function AnalyzeCompanyModal({
             type="button"
             onClick={onClose}
             aria-label="Close Analyze Another Company dialog"
-            className="cursor-pointer rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary"
+            className="cursor-pointer rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -203,14 +203,14 @@ export function AnalyzeCompanyModal({
               setIsDragging(false);
             }}
             onDrop={handleDrop}
-            className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
+            className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
               isDragging
-                ? 'border-brand-600 bg-brand-50'
-                : 'border-border-strong bg-surface-canvas hover:border-brand-500'
+                ? 'border-emerald-400 bg-emerald-500/12'
+                : 'border-white/20 bg-slate-950/50 hover:border-emerald-400/60'
             }`}
           >
-            <UploadCloud className="h-9 w-9 text-brand-700" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-ink-primary">
+            <UploadCloud className="h-9 w-9 text-emerald-300" aria-hidden="true" />
+            <p className="mt-3 text-sm font-semibold text-white">
               {isProcessing
                 ? 'Validating and normalizing locally…'
                 : 'Drop a compatible filings .json file here'}
@@ -231,7 +231,7 @@ export function AnalyzeCompanyModal({
               type="button"
               disabled={isProcessing}
               onClick={() => fileInputRef.current?.click()}
-              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-700 bg-brand-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-800 disabled:opacity-50"
+              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 transition-all hover:brightness-110 disabled:opacity-50"
             >
               <FileJson2 className="h-3.5 w-3.5" aria-hidden="true" />
               Select JSON File
@@ -242,30 +242,30 @@ export function AnalyzeCompanyModal({
           {feedback ? (
             <div
               role="status"
-              className={`rounded-xl border p-4 text-xs leading-5 ${
+              className={`rounded-2xl border p-4 text-xs leading-5 ${
                 feedback.kind === 'error'
-                  ? 'border-rose-200 bg-rose-50 text-rose-950'
+                  ? 'border-rose-400/40 bg-rose-500/15 text-rose-100'
                   : feedback.kind === 'warning'
-                    ? 'border-amber-300 bg-amber-50 text-amber-950'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-950'
+                    ? 'border-amber-400/40 bg-amber-500/15 text-amber-100'
+                    : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100'
               }`}
             >
               <div className="flex items-start gap-2">
                 {feedback.kind === 'success' ? (
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
                     aria-hidden="true"
                   />
                 ) : (
                   <AlertCircle
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      feedback.kind === 'error' ? 'text-rose-700' : 'text-amber-700'
+                      feedback.kind === 'error' ? 'text-rose-300' : 'text-amber-300'
                     }`}
                     aria-hidden="true"
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="font-semibold">{feedback.title}</p>
+                  <p className="font-semibold text-white">{feedback.title}</p>
                   <p className="mt-0.5">{feedback.message}</p>
                   {feedback.details.length > 0 ? (
                     <ul className="mt-1.5 list-disc space-y-0.5 pl-4 font-mono text-[11px]">
@@ -280,23 +280,23 @@ export function AnalyzeCompanyModal({
           ) : null}
 
           {/* Upload Instructions + Template Download */}
-          <div className="rounded-xl border border-border-subtle bg-surface-subtle/50 p-4 text-xs">
+          <div className="rounded-2xl border border-white/12 bg-slate-950/55 p-4 text-xs">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-semibold text-ink-primary">Quick Upload Instructions</p>
+                <p className="font-semibold text-white">Quick Upload Instructions</p>
                 <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-ink-secondary">
                   <li>
-                    Include root keys <code className="font-mono text-brand-800">company</code> and{' '}
-                    <code className="font-mono text-brand-800">filings[]</code>.
+                    Include root keys <code className="font-mono text-emerald-300">company</code>{' '}
+                    and <code className="font-mono text-emerald-300">filings[]</code>.
                   </li>
                   <li>
-                    Supported units: <code className="font-mono">rupees</code>,{' '}
-                    <code className="font-mono">lakhs</code>, or{' '}
-                    <code className="font-mono">crores</code>.
+                    Supported units: <code className="font-mono text-cyan-300">rupees</code>,{' '}
+                    <code className="font-mono text-cyan-300">lakhs</code>, or{' '}
+                    <code className="font-mono text-cyan-300">crores</code>.
                   </li>
                   <li>
-                    Supported dates: <code className="font-mono">YYYY-MM-DD</code> or{' '}
-                    <code className="font-mono">DD/MM/YYYY</code>.
+                    Supported dates: <code className="font-mono text-cyan-300">YYYY-MM-DD</code> or{' '}
+                    <code className="font-mono text-cyan-300">DD/MM/YYYY</code>.
                   </li>
                 </ol>
               </div>
@@ -305,7 +305,7 @@ export function AnalyzeCompanyModal({
                 onClick={() => {
                   downloadJsonTemplate();
                 }}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong bg-white px-3 py-2 text-xs font-medium text-ink-primary transition-colors hover:bg-brand-50 hover:text-brand-800"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-white/20 bg-slate-900/70 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-white/10"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Download JSON Template
@@ -330,14 +330,14 @@ export function AnalyzeCompanyModal({
             </div>
 
             <details className="group mt-3">
-              <summary className="inline-flex cursor-pointer list-none items-center gap-1 font-medium text-brand-800 hover:text-brand-950">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1 font-medium text-cyan-300 hover:text-cyan-200">
                 <ChevronDown
                   className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 />
                 View compatible example JSON structure
               </summary>
-              <pre className="mt-2 max-h-56 overflow-auto rounded-lg border border-border-subtle bg-white p-3 font-mono text-[11px] leading-5 text-ink-primary">
+              <pre className="mt-2 max-h-56 overflow-auto rounded-xl border border-white/10 bg-slate-950/90 p-3 font-mono text-[11px] leading-5 text-emerald-100/90">
                 {getExampleTemplateJson()}
               </pre>
             </details>

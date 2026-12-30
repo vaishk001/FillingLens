@@ -189,7 +189,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
         description="Search and filter every source record—including removed duplicates, superseded revisions, and flagged filings. Expand any row to compare normalized vs. original values."
       />
 
-      {/* Frosted Integrated Toolbar */}
+      {/* Dark Glass Integrated Toolbar */}
       <div className="glass-panel space-y-3 rounded-2xl p-4 sm:p-5">
         <div className="grid gap-2.5 md:grid-cols-12">
           <div className="relative md:col-span-5">
@@ -206,7 +206,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
               }}
               placeholder="Search ID, form, lender, director, FY, or note…"
               aria-label="Search filings"
-              className="w-full rounded-lg border border-border-subtle bg-surface-canvas py-2 pr-3 pl-9 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-slate-950/65 py-2 pr-3 pl-9 text-sm text-white placeholder:text-ink-muted focus:border-emerald-400/60 focus:outline-none"
             />
           </div>
 
@@ -217,7 +217,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
               setCurrentPage(1);
             }}
             aria-label="Filter by filing category"
-            className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs font-medium text-ink-primary sm:text-sm md:col-span-2"
+            className="rounded-xl border border-white/15 bg-slate-950/65 px-3 py-2 text-xs font-medium text-white sm:text-sm md:col-span-2"
           >
             <option value="all">All categories</option>
             {formOptions.map((form) => (
@@ -234,7 +234,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
               setCurrentPage(1);
             }}
             aria-label="Filter by financial year"
-            className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs font-medium text-ink-primary sm:text-sm md:col-span-2"
+            className="rounded-xl border border-white/15 bg-slate-950/65 px-3 py-2 text-xs font-medium text-white sm:text-sm md:col-span-2"
           >
             <option value="all">All years</option>
             {fyOptions.map((fy) => (
@@ -251,7 +251,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
               setCurrentPage(1);
             }}
             aria-label="Filter by record status"
-            className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs font-medium text-ink-primary sm:text-sm md:col-span-3"
+            className="rounded-xl border border-white/15 bg-slate-950/65 px-3 py-2 text-xs font-medium text-white sm:text-sm md:col-span-3"
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -264,18 +264,18 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
           <span>
             Showing{' '}
-            <strong className="font-semibold text-ink-primary">
+            <strong className="font-semibold text-white">
               {filteredRecords.length === 0 ? 0 : startOffset + 1}–
               {Math.min(startOffset + pageSize, filteredRecords.length)}
             </strong>{' '}
-            of <strong className="font-semibold text-ink-primary">{filteredRecords.length}</strong>{' '}
+            of <strong className="font-semibold text-white">{filteredRecords.length}</strong>{' '}
             matching record(s) ({dataset.records.length} total source records)
           </span>
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex cursor-pointer items-center gap-1 font-medium text-brand-700 hover:text-brand-900"
+              className="inline-flex cursor-pointer items-center gap-1 font-medium text-emerald-300 hover:text-emerald-200"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Clear filters
@@ -284,14 +284,14 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
         </div>
       </div>
 
-      {/* Frosted Expandable Records Ledger */}
-      <div className="glass-panel overflow-hidden rounded-2xl">
+      {/* Dark Glass Expandable Records Ledger */}
+      <div className="glass-panel overflow-hidden rounded-3xl">
         {pageRecords.length === 0 ? (
           <p className="p-8 text-center text-sm text-ink-secondary">
             No filings match your current search and filter criteria.
           </p>
         ) : (
-          <div className="divide-y divide-border-subtle">
+          <div className="divide-y divide-white/10">
             {pageRecords.map((record) => {
               const status = statusBySourceIndex.get(record.sourceIndex) ?? 'active';
               const statusMeta = getStatusBadgeMeta(status);
@@ -319,19 +319,21 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                     onClick={() => {
                       toggleExpand(record.sourceIndex);
                     }}
-                    className={`flex w-full cursor-pointer flex-col gap-2 px-4 py-3.5 text-left transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5 ${isExpanded ? 'bg-brand-50/40' : 'bg-white hover:bg-surface-subtle/50'
-                      }`}
+                    className={`flex w-full cursor-pointer flex-col gap-2 px-4 py-3.5 text-left transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5 ${
+                      isExpanded ? 'bg-emerald-500/10' : 'hover:bg-white/5'
+                    }`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${isExpanded ? 'rotate-180 text-brand-700' : ''
-                          }`}
+                        className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${
+                          isExpanded ? 'rotate-180 text-emerald-300' : ''
+                        }`}
                         aria-hidden="true"
                       />
-                      <span className="font-mono text-xs font-semibold text-brand-800">
+                      <span className="font-mono text-xs font-semibold text-cyan-300">
                         {record.filingId ?? `#${String(record.sourceIndex)}`}
                       </span>
-                      <span className="text-sm font-medium text-ink-primary">
+                      <span className="text-sm font-medium text-white">
                         {record.form ?? 'Unknown Form'}
                       </span>
                       <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
@@ -354,23 +356,23 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                   </button>
 
                   {isExpanded ? (
-                    <div className="space-y-4 border-t border-border-subtle bg-surface-subtle/40 px-4 py-4 sm:px-6">
+                    <div className="space-y-4 border-t border-white/10 bg-slate-950/55 px-4 py-4 sm:px-6">
                       {/* Normalized vs Original Comparison */}
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-lg border border-border-subtle bg-white p-3.5 text-xs">
-                          <p className="text-[11px] font-semibold tracking-wider text-brand-700 uppercase">
+                        <div className="rounded-xl border border-white/12 bg-slate-900/70 p-3.5 text-xs">
+                          <p className="text-[11px] font-semibold tracking-wider text-emerald-300 uppercase">
                             Normalized Values
                           </p>
                           <dl className="mt-2 space-y-1.5">
                             <div className="flex justify-between gap-2">
-                              <dt className="text-ink-secondary">Filed Date (ISO)</dt>
-                              <dd className="tabular-nums font-medium text-ink-primary">
+                              <dt className="text-ink-muted">Filed Date (ISO)</dt>
+                              <dd className="tabular-nums font-medium text-white">
                                 {record.filedDate?.iso ?? 'Unavailable'}
                               </dd>
                             </div>
                             <div className="flex justify-between gap-2">
-                              <dt className="text-ink-secondary">Financial Year</dt>
-                              <dd className="tabular-nums font-medium text-ink-primary">
+                              <dt className="text-ink-muted">Financial Year</dt>
+                              <dd className="tabular-nums font-medium text-white">
                                 {record.financialYear?.label ??
                                   (record.derivedFinancialYear
                                     ? `${record.derivedFinancialYear.label} (derived)`
@@ -379,40 +381,40 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                             </div>
                             {record.monetary.revenue ? (
                               <div className="flex justify-between gap-2">
-                                <dt className="text-ink-secondary">Revenue (INR)</dt>
-                                <dd className="tabular-nums font-medium text-ink-primary">
+                                <dt className="text-ink-muted">Revenue (INR)</dt>
+                                <dd className="tabular-nums font-medium text-white">
                                   {formatInrCompact(record.monetary.revenue.valueInr)}
                                 </dd>
                               </div>
                             ) : null}
                             {record.monetary.profit ? (
                               <div className="flex justify-between gap-2">
-                                <dt className="text-ink-secondary">Profit (INR)</dt>
-                                <dd className="tabular-nums font-medium text-ink-primary">
+                                <dt className="text-ink-muted">Profit (INR)</dt>
+                                <dd className="tabular-nums font-medium text-white">
                                   {formatInrCompact(record.monetary.profit.valueInr)}
                                 </dd>
                               </div>
                             ) : null}
                             {record.monetary.capitalInr ? (
                               <div className="flex justify-between gap-2">
-                                <dt className="text-ink-secondary">Capital (INR)</dt>
-                                <dd className="tabular-nums font-medium text-ink-primary">
+                                <dt className="text-ink-muted">Capital (INR)</dt>
+                                <dd className="tabular-nums font-medium text-white">
                                   {formatInrCompact(record.monetary.capitalInr.valueInr)}
                                 </dd>
                               </div>
                             ) : null}
                             {record.monetary.raisedInr ? (
                               <div className="flex justify-between gap-2">
-                                <dt className="text-ink-secondary">Raised (INR)</dt>
-                                <dd className="tabular-nums font-medium text-ink-primary">
+                                <dt className="text-ink-muted">Raised (INR)</dt>
+                                <dd className="tabular-nums font-medium text-white">
                                   {formatInrCompact(record.monetary.raisedInr.valueInr)}
                                 </dd>
                               </div>
                             ) : null}
                             {record.monetary.amountInr ? (
                               <div className="flex justify-between gap-2">
-                                <dt className="text-ink-secondary">Loan Amount (INR)</dt>
-                                <dd className="tabular-nums font-medium text-ink-primary">
+                                <dt className="text-ink-muted">Loan Amount (INR)</dt>
+                                <dd className="tabular-nums font-medium text-white">
                                   {formatInrCompact(record.monetary.amountInr.valueInr)}
                                 </dd>
                               </div>
@@ -420,11 +422,11 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                           </dl>
                         </div>
 
-                        <div className="rounded-lg border border-border-subtle bg-white p-3.5 text-xs">
+                        <div className="rounded-xl border border-white/12 bg-slate-900/70 p-3.5 text-xs">
                           <p className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
                             Original Source JSON
                           </p>
-                          <pre className="mt-2 max-h-48 overflow-auto font-mono text-[11px] leading-5 text-ink-primary">
+                          <pre className="mt-2 max-h-48 overflow-auto font-mono text-[11px] leading-5 text-emerald-100/90">
                             {JSON.stringify(record.original, null, 2)}
                           </pre>
                         </div>
@@ -432,14 +434,14 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
 
                       {/* Duplicate / Revision History Links */}
                       {relatedResolutions.length > 0 || relatedRevisions.length > 0 ? (
-                        <div className="rounded-lg border border-brand-200 bg-brand-50/50 p-3.5 text-xs">
-                          <p className="font-semibold text-brand-950">
+                        <div className="rounded-xl border border-violet-400/30 bg-violet-500/12 p-3.5 text-xs">
+                          <p className="font-semibold text-violet-200">
                             Duplicate &amp; Revision History
                           </p>
                           <ul className="mt-1.5 space-y-1 text-ink-secondary">
                             {relatedResolutions.map((event) => (
                               <li key={`${event.code}-${event.sourceIndexes.join(',')}`}>
-                                <strong className="font-mono text-[11px] text-brand-800">
+                                <strong className="font-mono text-[11px] text-violet-300">
                                   {event.code}:
                                 </strong>{' '}
                                 {event.message}
@@ -449,7 +451,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                               rev.deltas ? (
                                 <li key={`delta-${rev.financialYear}`}>
                                   Revision delta vs superseded filing:{' '}
-                                  <span className="tabular-nums font-medium text-ink-primary">
+                                  <span className="tabular-nums font-medium text-white">
                                     Revenue{' '}
                                     {rev.deltas.revenueInr !== null
                                       ? formatInrCompact(rev.deltas.revenueInr)
@@ -468,8 +470,8 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
 
                       {/* Normalization Issues if any */}
                       {record.issues.length > 0 ? (
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
-                          <p className="font-semibold text-amber-900">Normalization Issues</p>
+                        <div className="rounded-xl border border-amber-400/35 bg-amber-500/12 p-3.5 text-xs text-amber-100">
+                          <p className="font-semibold text-amber-200">Normalization Issues</p>
                           <ul className="mt-1 list-disc space-y-0.5 pl-5">
                             {record.issues.map((issue) => (
                               <li key={`${issue.code}-${issue.field}`}>{issue.message}</li>
@@ -486,7 +488,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
         )}
 
         {/* Pagination Controls */}
-        <div className="flex flex-col gap-3 border-t border-border-subtle bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-col gap-3 border-t border-white/10 bg-slate-950/55 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex items-center gap-2 text-ink-secondary">
             <span>Rows per page:</span>
             <select
@@ -496,7 +498,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                 setCurrentPage(1);
               }}
               aria-label="Rows per page"
-              className="rounded border border-border-subtle bg-white px-2 py-1 font-medium text-ink-primary"
+              className="rounded border border-white/15 bg-slate-900 px-2 py-1 font-medium text-white"
             >
               {PAGE_SIZES.map((size) => (
                 <option key={size} value={size}>
@@ -508,8 +510,8 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
 
           <div className="flex items-center gap-2">
             <span className="tabular-nums text-ink-secondary">
-              Page <strong className="font-semibold text-ink-primary">{safePage}</strong> of{' '}
-              <strong className="font-semibold text-ink-primary">{totalPages}</strong>
+              Page <strong className="font-semibold text-white">{safePage}</strong> of{' '}
+              <strong className="font-semibold text-white">{totalPages}</strong>
             </span>
             <button
               type="button"
@@ -518,7 +520,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                 setCurrentPage((page) => Math.max(1, page - 1));
               }}
               aria-label="Previous page"
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border-subtle bg-white px-2.5 py-1 font-medium text-ink-primary transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-slate-900/70 px-2.5 py-1 font-medium text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Prev
@@ -530,7 +532,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                 setCurrentPage((page) => Math.min(totalPages, page + 1));
               }}
               aria-label="Next page"
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border-subtle bg-white px-2.5 py-1 font-medium text-ink-primary transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-slate-900/70 px-2.5 py-1 font-medium text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
