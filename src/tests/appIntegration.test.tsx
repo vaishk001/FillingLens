@@ -26,6 +26,7 @@ function createJsonFile(content: string, name: string): File {
 describe('FillingLens end-to-end user journeys', () => {
   beforeAll(() => {
     globalThis.ResizeObserver = MockResizeObserver;
+    window.scrollTo = vi.fn();
   });
 
   beforeEach(() => {
@@ -63,13 +64,25 @@ describe('FillingLens end-to-end user journeys', () => {
     expect(within(nav).getByRole('link', { name: /Financials/i })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: /Explorer/i })).toBeTruthy();
 
-    // 3. Chart tab interaction
+    // 3. Switch to Financials view via sidebar nav & test chart tab interaction
+    fireEvent.click(within(nav).getByRole('link', { name: /Financials/i }));
     const marginTab = screen.getByRole('tab', { name: 'Net Profit Margin' });
     fireEvent.click(marginTab);
     expect(marginTab.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByText('Annual Net Profit Margin (%)')).toBeTruthy();
 
-    // 4. Timeline category filter
+    // 3b. Clickable source reference opens modal and Escape closes it
+    const sourceButtons = screen.getAllByRole('button', { name: '[S1171]' });
+    fireEvent.click(sourceButtons[0] as HTMLElement);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('Source Filing Reference');
+    expect(dialog.textContent).toContain('"Revised"');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    // 4. Switch to Timeline view & filter by Leadership
+    fireEvent.click(within(nav).getByRole('link', { name: /Timeline/i }));
     const timelineFilterGroup = screen.getByRole('group', {
       name: 'Filter timeline by filing category',
     });
@@ -79,7 +92,8 @@ describe('FillingLens end-to-end user journeys', () => {
     expect(timelineSection?.textContent).toContain('Farah Khan');
     expect(timelineSection?.textContent).not.toContain('Share allotment');
 
-    // 5. Filing Explorer search & row expansion
+    // 5. Switch to Explorer view, search S1239 & expand row details
+    fireEvent.click(within(nav).getByRole('link', { name: /Explorer/i }));
     const searchInput = screen.getByRole('searchbox', { name: 'Search filings' });
     fireEvent.change(searchInput, { target: { value: 'S1239' } });
     const explorer = document.getElementById('explorer');
@@ -91,16 +105,6 @@ describe('FillingLens end-to-end user journeys', () => {
     fireEvent.click(expandButton);
     expect(explorer?.textContent).toContain('Normalized Values');
     expect(explorer?.textContent).toContain('Original Source JSON');
-
-    // 6. Clickable source reference opens modal and Escape closes it
-    const sourceButtons = screen.getAllByRole('button', { name: '[S1171]' });
-    fireEvent.click(sourceButtons[0] as HTMLElement);
-    const dialog = screen.getByRole('dialog');
-    expect(dialog.textContent).toContain('Source Filing Reference');
-    expect(dialog.textContent).toContain('"Revised"');
-
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('rejects invalid uploads while preserving current data, accepts valid uploads, and restores sample dataset', async () => {
@@ -268,6 +272,8 @@ describe('FillingLens end-to-end user journeys', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Close Analyze Another Company dialog' }));
+    const nav = screen.getByRole('navigation', { name: 'Report sections' });
+    fireEvent.click(within(nav).getByRole('link', { name: /Explorer/i }));
     const explorer = document.getElementById('explorer');
     expect(explorer?.textContent).toContain('Showing 1–10 of 120 matching record(s)');
 

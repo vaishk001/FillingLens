@@ -18,7 +18,7 @@ export function Header({
   onResetDemo,
 }: HeaderProps) {
   return (
-    <header className="border-b border-border-subtle bg-surface-rail lg:hidden">
+    <header className="glass-rail border-b lg:hidden">
       <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 py-3 sm:px-6">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-700 text-white">

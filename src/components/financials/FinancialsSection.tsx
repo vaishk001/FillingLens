@@ -135,11 +135,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
   }));
 
   return (
-    <section
-      id="financials"
-      aria-labelledby="financials-heading"
-      className="scroll-mt-16 space-y-8 border-t border-border-subtle pt-10"
-    >
+    <section id="financials" aria-labelledby="financials-heading" className="space-y-6">
       <SectionHeading
         id="financials-heading"
         eyebrow="Financial Performance"
@@ -185,8 +181,8 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
         }
       />
 
-      {/* Flat Workspace Chart Area */}
-      <div className="space-y-3 border-t border-border-subtle pt-5">
+      {/* Glassmorphism Chart Panel */}
+      <div className="glass-panel space-y-3 rounded-2xl p-5 sm:p-6">
         <div>
           <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
             {chartMode === 'revenue_profit'
@@ -216,10 +212,10 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fill: '#514968', fontSize: 11 }}
+                    tick={{ fill: '#4a4260', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
-                    width={62}
+                    width={82}
                     tickFormatter={(value: number) => formatInrCompact(value)}
                   />
                   <ReferenceLine y={0} stroke="#6f6785" strokeWidth={1} />
@@ -344,9 +340,9 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
         </div>
       </div>
 
-      {/* Flush Ledger Financial Data Table */}
-      <div className="space-y-3">
-        <div>
+      {/* Glassmorphism Ledger Financial Data Table */}
+      <div className="glass-panel space-y-3 overflow-hidden rounded-2xl pt-5">
+        <div className="px-5">
           <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
             Year-by-Year Financial Ledger
           </h3>
@@ -355,7 +351,7 @@ export function FinancialsSection({ analytics, onSelectSource }: FinancialsSecti
             record.
           </p>
         </div>
-        <div className="overflow-x-auto border-y border-border-subtle">
+        <div className="overflow-x-auto border-t border-border-subtle/70">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-surface-subtle/70 text-[11px] font-semibold tracking-wider text-ink-secondary uppercase">

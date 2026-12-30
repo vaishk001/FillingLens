@@ -1,44 +1,51 @@
 import {
   AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
   CalendarRange,
   CheckCircle2,
+  Clock,
   Percent,
   ShieldAlert,
+  ShieldCheck,
   TrendingUp,
   Users,
 } from 'lucide-react';
 import type { ProcessedDatasetResult } from '../../types/normalization';
 import type { YearlyFinancialPoint } from '../../types/analytics';
 import { formatInrCompact, formatSignedPct } from '../../utils';
+import type { NavSectionId } from '../layout/SectionNav';
 import { Badge, type BadgeVariant } from '../ui/Badge';
 import { MetricCard } from '../ui/MetricCard';
 
 export interface CompanyOverviewProps {
   dataset: ProcessedDatasetResult;
   onSelectSource: (filingId: string) => void;
+  onNavigate: (section: NavSectionId) => void;
 }
 
 function getYearSegmentMeta(point: YearlyFinancialPoint): {
   barClass: string;
+  bgClass: string;
   label: string;
-  badgeVariant: BadgeVariant;
 } {
   if (point.status === 'missing') {
-    return { barClass: 'bg-slate-300', label: 'Missing', badgeVariant: 'missing' };
+    return { barClass: 'bg-slate-300', bgClass: 'bg-slate-50/70', label: 'Missing' };
   }
   if (point.status === 'unresolved') {
-    return { barClass: 'bg-amber-500', label: 'Unresolved', badgeVariant: 'suspicious' };
+    return { barClass: 'bg-amber-500', bgClass: 'bg-amber-50/60', label: 'Unresolved' };
   }
   if (point.hasAnomalyWarning) {
-    return { barClass: 'bg-amber-500', label: 'Review', badgeVariant: 'suspicious' };
+    return { barClass: 'bg-amber-500', bgClass: 'bg-amber-50/60', label: 'Review' };
   }
   if (point.source?.wasRevised) {
-    return { barClass: 'bg-brand-600', label: 'Revised', badgeVariant: 'revised' };
+    return { barClass: 'bg-brand-600', bgClass: 'bg-brand-50/70', label: 'Revised' };
   }
-  return { barClass: 'bg-emerald-600', label: 'Reported', badgeVariant: 'reported' };
+  return { barClass: 'bg-emerald-500', bgClass: 'bg-emerald-50/50', label: 'Reported' };
 }
 
-export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProps) {
+export function CompanyOverview({ dataset, onSelectSource, onNavigate }: CompanyOverviewProps) {
   const { analytics, dataQuality, story, activeRecords } = dataset;
   const { latest, coverage, profitability } = analytics;
 
@@ -63,7 +70,7 @@ export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProp
       : `FY ${latest?.financialYear ?? '—'} Reported`;
 
   const coverageSubtextParts: string[] = [
-    `${String(coverage.reportedYears)} of ${String(coverage.expectedYears)} years reported`,
+    `${String(coverage.reportedYears)} of ${String(coverage.expectedYears)} yrs`,
   ];
   if (coverage.missingYears > 0) {
     coverageSubtextParts.push(`${String(coverage.missingYears)} missing`);
@@ -73,115 +80,120 @@ export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProp
   }
 
   return (
-    <section id="overview" aria-labelledby="overview-heading" className="scroll-mt-16 space-y-8">
-      {/* Subtle left-accent disclaimer strip (no heavy box) */}
-      {dataset.note ? (
+    <section id="overview" aria-labelledby="overview-heading" className="space-y-6">
+      {/* Glass Hero Identity Banner */}
+      <div className="glass-hero relative overflow-hidden rounded-3xl p-6 sm:p-8">
         <div
-          role="note"
-          className="flex items-start gap-2.5 border-l-2 border-brand-600 bg-brand-50/60 py-2 pr-4 pl-3.5 text-xs leading-5 text-brand-950"
-        >
-          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-700" aria-hidden="true" />
-          <p>
-            <strong className="font-semibold">Dataset note:</strong> {dataset.note}
-          </p>
-        </div>
-      ) : null}
+          className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-gradient-to-br from-brand-300/35 to-indigo-300/25 blur-2xl"
+          aria-hidden="true"
+        />
 
-      {/* Editorial Company Title Header */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wider text-brand-700 uppercase">
-            Company Brief
-          </span>
-          {incorporation?.filingId ? (
-            <button
-              type="button"
-              onClick={() => {
-                onSelectSource(incorporation.filingId ?? '');
-              }}
-              className="cursor-pointer font-mono text-[11px] font-medium text-brand-700 underline decoration-brand-200 underline-offset-2 transition-colors hover:text-brand-950"
+        <div className="relative space-y-4">
+          {dataset.note ? (
+            <div
+              role="note"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-brand-200/80 bg-white/75 px-3 py-1 text-[11px] font-medium text-brand-900 backdrop-blur-xs"
             >
-              [{incorporation.filingId}]
-            </button>
+              <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-brand-700" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold">Dataset note:</strong> {dataset.note}
+              </span>
+            </div>
           ) : null}
-          <span className="text-border-strong">·</span>
-          <span className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
-            <CalendarRange className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            {reportingPeriodLabel}
-          </span>
-        </div>
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2
-            id="overview-heading"
-            className="text-2xl font-semibold tracking-tight text-ink-primary sm:text-4xl"
-          >
-            {dataset.company ?? 'Unnamed Company'}
-          </h2>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-brand-700 uppercase">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                  Company Brief
+                </span>
+                {incorporation?.filingId ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectSource(incorporation.filingId ?? '');
+                    }}
+                    className="cursor-pointer rounded-md border border-brand-200 bg-white/80 px-1.5 py-0.5 font-mono text-[11px] font-medium text-brand-800 transition-colors hover:bg-brand-50"
+                  >
+                    [{incorporation.filingId}]
+                  </button>
+                ) : null}
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary">
+                  <CalendarRange className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                  {reportingPeriodLabel}
+                </span>
+              </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-            <Badge variant="reported">{profitability.profitableYears} profitable</Badge>
-            <Badge variant={profitability.lossYears > 0 ? 'suspicious' : 'info'}>
-              {profitability.lossYears} loss
-            </Badge>
-            {coverage.missingYears > 0 ? (
-              <Badge variant="missing">{coverage.missingYears} missing</Badge>
-            ) : null}
+              <h2
+                id="overview-heading"
+                className="text-2xl font-bold tracking-tight text-ink-primary sm:text-4xl"
+              >
+                {dataset.company ?? 'Unnamed Company'}
+              </h2>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <Badge variant="reported">{profitability.profitableYears} profitable yrs</Badge>
+              <Badge variant={profitability.lossYears > 0 ? 'suspicious' : 'info'}>
+                {profitability.lossYears} loss yrs
+              </Badge>
+              {coverage.missingYears > 0 ? (
+                <Badge variant="missing">{coverage.missingYears} missing yr</Badge>
+              ) : null}
+            </div>
           </div>
-        </div>
 
-        {/* Inline Fact Meta Row */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-secondary">
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-            <strong className="font-semibold text-ink-primary">
-              {dataset.summary.activeRecordCount}
-            </strong>{' '}
-            active / {dataset.summary.totalRecords} source filings
-          </span>
-
-          {incorporation ? (
-            <>
-              <span className="tabular-nums">
-                Incorporated:{' '}
-                <strong className="font-medium text-ink-primary">
-                  {incorporation.filedDate?.iso ?? incorporation.rawFiled ?? 'Unavailable'}
-                </strong>
-              </span>
-              <span className="tabular-nums">
-                Capital:{' '}
-                <strong className="font-medium text-ink-primary">
-                  {incorporation.monetary.capitalInr
-                    ? formatInrCompact(incorporation.monetary.capitalInr.valueInr)
-                    : 'Unavailable'}
-                </strong>
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Users className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-                <span>
-                  Founders:{' '}
-                  <strong className="font-medium text-ink-primary">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-brand-200/50 pt-4 text-xs text-ink-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              <strong className="font-semibold text-ink-primary">
+                {dataset.summary.activeRecordCount}
+              </strong>{' '}
+              active / {dataset.summary.totalRecords} source filings
+            </span>
+            {incorporation ? (
+              <>
+                <span className="tabular-nums">
+                  Incorporated:{' '}
+                  <strong className="font-semibold text-ink-primary">
+                    {incorporation.filedDate?.iso ?? incorporation.rawFiled ?? 'Unavailable'}
+                  </strong>
+                </span>
+                <span className="tabular-nums">
+                  Capital:{' '}
+                  <strong className="font-semibold text-ink-primary">
+                    {incorporation.monetary.capitalInr
+                      ? formatInrCompact(incorporation.monetary.capitalInr.valueInr)
+                      : 'Unavailable'}
+                  </strong>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Users className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                  <strong className="font-semibold text-ink-primary">
                     {incorporation.details.directors?.join(', ') ?? 'Unavailable'}
                   </strong>
                 </span>
-              </span>
-            </>
-          ) : null}
-
-          {needsVerificationCount > 0 ? (
-            <a
-              href="#quality"
-              className="inline-flex items-center gap-1.5 font-semibold text-amber-900 underline decoration-amber-300 underline-offset-2 hover:text-amber-950"
-            >
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
-              {needsVerificationCount} item(s) need verification
-            </a>
-          ) : null}
+              </>
+            ) : null}
+            {needsVerificationCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate('quality');
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-amber-100/90 px-2.5 py-0.5 font-semibold text-amber-900 transition-colors hover:bg-amber-200"
+              >
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                {needsVerificationCount} item(s) need verification
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
-      {/* Unified Hairline KPI Strip (Zero floating card boxes!) */}
-      <div className="grid grid-cols-1 divide-y divide-border-subtle border-y border-border-subtle sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+      {/* Staggered Glass KPI Grid */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           label="Latest Revenue"
           value={
@@ -201,6 +213,8 @@ export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProp
           sourceId={latest?.source?.filingId ?? null}
           onSelectSource={onSelectSource}
           icon={<TrendingUp className="h-4 w-4" />}
+          accentClass="from-brand-600 to-indigo-500"
+          animationClass="animate-stagger-1"
         />
 
         <MetricCard
@@ -233,6 +247,8 @@ export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProp
           }
           sourceId={latest?.source?.filingId ?? null}
           onSelectSource={onSelectSource}
+          accentClass="from-emerald-500 to-teal-500"
+          animationClass="animate-stagger-2"
         />
 
         <MetricCard
@@ -248,6 +264,8 @@ export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProp
           sourceId={latest?.source?.filingId ?? null}
           onSelectSource={onSelectSource}
           icon={<Percent className="h-4 w-4" />}
+          accentClass="from-indigo-500 to-purple-500"
+          animationClass="animate-stagger-3"
         />
 
         <MetricCard
@@ -270,57 +288,127 @@ export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProp
                 ? 'reported'
                 : 'missing'
           }
+          accentClass={
+            coverage.missingYears > 0 || coverage.unresolvedYears > 0
+              ? 'from-amber-500 to-orange-500'
+              : 'from-emerald-500 to-teal-500'
+          }
+          animationClass="animate-stagger-4"
         />
       </div>
 
-      {/* Flat Editorial 60-Second Brief */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
-            60-Second Summary
-          </h3>
-          {story.overview60s.hasUncertainty ? (
-            <Badge variant="suspicious">Includes items needing verification</Badge>
-          ) : (
-            <Badge variant="reported">No unresolved anomalies</Badge>
-          )}
+      {/* Quick Glance Summary + Workspace Jump Tiles */}
+      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="glass-panel rounded-2xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
+              60-Second Summary
+            </h3>
+            {story.overview60s.hasUncertainty ? (
+              <Badge variant="suspicious">Includes items needing verification</Badge>
+            ) : (
+              <Badge variant="reported">No unresolved anomalies</Badge>
+            )}
+          </div>
+          <p className="mt-3 text-sm leading-7 text-ink-secondary">{story.overview60s.summary}</p>
+          {story.overview60s.bullets.length > 0 ? (
+            <ul className="mt-4 grid gap-2 text-xs leading-5 text-ink-secondary sm:grid-cols-2">
+              {story.overview60s.bullets.map((bullet) => (
+                <li
+                  key={bullet}
+                  className="flex items-start gap-2 rounded-xl border border-white/80 bg-white/65 px-3 py-2.5"
+                >
+                  <span
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600"
+                    aria-hidden="true"
+                  />
+                  <span>{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-        <p className="max-w-3xl text-sm leading-7 text-ink-secondary">
-          {story.overview60s.summary}
-        </p>
-        {story.overview60s.bullets.length > 0 ? (
-          <ul className="grid gap-x-8 gap-y-2 pt-1 text-xs leading-5 text-ink-secondary sm:grid-cols-2">
-            {story.overview60s.bullets.map((bullet) => (
-              <li
-                key={bullet}
-                className="flex items-start gap-2.5 border-b border-border-subtle/70 py-1.5"
+
+        {/* Fast Visual Section Jump Tiles */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          {[
+            {
+              id: 'financials' as const,
+              title: 'Revenue & Margin Charts',
+              desc: `${String(coverage.reportedYears)} yrs charted with gap breaks`,
+              icon: BarChart3,
+              tint: 'bg-brand-50 text-brand-700',
+            },
+            {
+              id: 'story' as const,
+              title: 'Year-by-Year Story',
+              desc: `${String(story.chapters.length)} source-linked chapters`,
+              icon: BookOpen,
+              tint: 'bg-indigo-50 text-indigo-700',
+            },
+            {
+              id: 'timeline' as const,
+              title: 'Filing Timeline',
+              desc: `${String(dataset.timeline.length)} chronological active events`,
+              icon: Clock,
+              tint: 'bg-emerald-50 text-emerald-700',
+            },
+            {
+              id: 'quality' as const,
+              title: 'Data Quality Audit',
+              desc: `${String(needsVerificationCount)} needing verification · ${String(dataQuality.summary.resolvedCount)} resolved`,
+              icon: ShieldCheck,
+              tint: 'bg-amber-50 text-amber-800',
+            },
+          ].map((tile) => {
+            const Icon = tile.icon;
+            return (
+              <button
+                key={tile.id}
+                type="button"
+                onClick={() => {
+                  onNavigate(tile.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="glass-tile group flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left"
               >
-                <span
-                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600"
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tile.tint}`}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-ink-primary">{tile.title}</p>
+                    <p className="text-[11px] text-ink-muted">{tile.desc}</p>
+                  </div>
+                </div>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-brand-700"
                   aria-hidden="true"
                 />
-                <span>{bullet}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Clean Flush Reporting Coverage Ribbon */}
+      {/* Interactive Annual Accounts Status Strip */}
       {analytics.timeline.length > 0 ? (
-        <div className="space-y-3">
+        <div className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold tracking-tight text-ink-primary">
-                Annual Accounts Coverage
+                Annual Accounts Snapshot
               </h3>
               <p className="text-xs text-ink-muted">
-                Reported, revised, missing, and flagged filings across the observed span.
+                Click any filing ID to inspect normalized and original JSON records.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 Reported
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -338,33 +426,33 @@ export function CompanyOverview({ dataset, onSelectSource }: CompanyOverviewProp
             </div>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-y divide-border-subtle border-y border-border-subtle sm:grid-cols-5 lg:grid-cols-9 lg:divide-y-0">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
             {analytics.timeline.map((point) => {
               const seg = getYearSegmentMeta(point);
               return (
                 <div
                   key={point.financialYear}
-                  className="min-w-0 px-3 py-3 first:pl-0 last:pr-0 lg:px-2.5"
+                  className={`rounded-xl border border-white/80 p-2.5 transition-transform duration-200 hover:-translate-y-0.5 ${seg.bgClass}`}
                 >
                   <div
-                    className={`mb-2 h-1 w-full rounded-full ${seg.barClass}`}
+                    className={`mb-2 h-1.5 w-full rounded-full ${seg.barClass}`}
                     aria-hidden="true"
                   />
-                  <p className="tabular-nums text-xs font-semibold text-ink-primary">
+                  <p className="tabular-nums text-xs font-bold text-ink-primary">
                     {point.financialYear}
                   </p>
-                  <p className="tabular-nums mt-0.5 text-[11px] text-ink-secondary">
+                  <p className="tabular-nums mt-0.5 text-[11px] font-medium text-ink-secondary">
                     {point.revenueInr !== null ? formatInrCompact(point.revenueInr) : 'No data'}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
-                    <span className="font-medium text-ink-muted">{seg.label}</span>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[10px]">
+                    <span className="text-ink-muted">{seg.label}</span>
                     {point.source?.filingId ? (
                       <button
                         type="button"
                         onClick={() => {
                           onSelectSource(point.source?.filingId ?? '');
                         }}
-                        className="cursor-pointer font-mono font-medium text-brand-700 underline decoration-brand-200 underline-offset-2 hover:text-brand-950"
+                        className="cursor-pointer font-mono font-semibold text-brand-700 hover:underline"
                       >
                         {point.source.filingId}
                       </button>

@@ -181,11 +181,7 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
   };
 
   return (
-    <section
-      id="explorer"
-      aria-labelledby="explorer-heading"
-      className="scroll-mt-16 space-y-5 border-t border-border-subtle pt-10"
-    >
+    <section id="explorer" aria-labelledby="explorer-heading" className="space-y-5">
       <SectionHeading
         id="explorer-heading"
         eyebrow="Full Record Traceability"
@@ -193,8 +189,8 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
         description="Search and filter every source record—including removed duplicates, superseded revisions, and flagged filings. Expand any row to compare normalized vs. original values."
       />
 
-      {/* Integrated Toolbar (No outer floating card) */}
-      <div className="space-y-3">
+      {/* Frosted Integrated Toolbar */}
+      <div className="glass-panel space-y-3 rounded-2xl p-4 sm:p-5">
         <div className="grid gap-2.5 md:grid-cols-12">
           <div className="relative md:col-span-5">
             <Search
@@ -288,8 +284,8 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
         </div>
       </div>
 
-      {/* Flush Expandable Records Ledger */}
-      <div className="overflow-hidden border-y border-border-subtle">
+      {/* Frosted Expandable Records Ledger */}
+      <div className="glass-panel overflow-hidden rounded-2xl">
         {pageRecords.length === 0 ? (
           <p className="p-8 text-center text-sm text-ink-secondary">
             No filings match your current search and filter criteria.
@@ -323,15 +319,13 @@ export function FilingExplorerSection({ dataset }: FilingExplorerSectionProps) {
                     onClick={() => {
                       toggleExpand(record.sourceIndex);
                     }}
-                    className={`flex w-full cursor-pointer flex-col gap-2 px-4 py-3.5 text-left transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5 ${
-                      isExpanded ? 'bg-brand-50/40' : 'bg-white hover:bg-surface-subtle/50'
-                    }`}
+                    className={`flex w-full cursor-pointer flex-col gap-2 px-4 py-3.5 text-left transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5 ${isExpanded ? 'bg-brand-50/40' : 'bg-white hover:bg-surface-subtle/50'
+                      }`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${
-                          isExpanded ? 'rotate-180 text-brand-700' : ''
-                        }`}
+                        className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${isExpanded ? 'rotate-180 text-brand-700' : ''
+                          }`}
                         aria-hidden="true"
                       />
                       <span className="font-mono text-xs font-semibold text-brand-800">

@@ -10,11 +10,12 @@ export interface MetricCardProps {
   sourceId?: string | null;
   onSelectSource?: (filingId: string) => void;
   icon?: ReactNode;
+  accentClass?: string;
+  animationClass?: string;
 }
 
 /**
- * Clean flat KPI cell designed to sit inside a hairline-divided ledger strip
- * rather than as an isolated floating box.
+ * Elevated glassmorphic KPI tile with crisp top accent line and micro-lift hover.
  */
 export function MetricCard({
   label,
@@ -25,28 +26,42 @@ export function MetricCard({
   sourceId,
   onSelectSource,
   icon,
+  accentClass = 'from-brand-600 to-indigo-500',
+  animationClass = '',
 }: MetricCardProps) {
   return (
-    <div className="flex h-full min-w-0 flex-col justify-between py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0">
+    <div
+      className={`glass-tile relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-5 ${animationClass}`}
+    >
+      <div
+        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accentClass}`}
+        aria-hidden="true"
+      />
+
       <div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-start justify-between gap-2">
           <span className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
             {label}
           </span>
           {icon ? (
-            <span className="text-brand-700/80" aria-hidden="true">
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"
+              aria-hidden="true"
+            >
               {icon}
             </span>
           ) : null}
         </div>
-        <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-ink-primary sm:text-[26px]">
+        <p className="tabular-nums mt-2.5 text-2xl font-bold tracking-tight text-ink-primary sm:text-[28px]">
           {value}
         </p>
-        {subtext ? <p className="mt-1 text-xs leading-5 text-ink-secondary">{subtext}</p> : null}
+        {subtext ? (
+          <p className="mt-1 text-xs leading-5 font-medium text-ink-secondary">{subtext}</p>
+        ) : null}
       </div>
 
       {statusLabel || sourceId ? (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border-subtle/60 pt-3">
           {statusLabel ? (
             <Badge variant={statusVariant} className="text-[11px]">
               {statusLabel}

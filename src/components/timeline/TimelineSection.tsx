@@ -110,11 +110,7 @@ export function TimelineSection({
   }, [timeline, selectedCategory]);
 
   return (
-    <section
-      id="timeline"
-      aria-labelledby="timeline-heading"
-      className="scroll-mt-16 space-y-5 border-t border-border-subtle pt-10"
-    >
+    <section id="timeline" aria-labelledby="timeline-heading" className="space-y-5">
       <SectionHeading
         id="timeline-heading"
         eyebrow="Chronology"
@@ -122,11 +118,10 @@ export function TimelineSection({
         description="Ordered by normalized filing date, clearly separating when a form was filed from the financial period it describes."
       />
 
-      {/* Clean Underline Category Tabs */}
       <div
         role="group"
         aria-label="Filter timeline by filing category"
-        className="flex items-center gap-1 overflow-x-auto border-b border-border-subtle"
+        className="glass-panel flex items-center gap-1 overflow-x-auto rounded-2xl p-1.5"
       >
         {CATEGORY_OPTIONS.map((option) => {
           const isActive = selectedCategory === option.id;
@@ -139,26 +134,30 @@ export function TimelineSection({
               onClick={() => {
                 setSelectedCategory(option.id);
               }}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                isActive
-                  ? 'border-brand-700 text-brand-800'
-                  : 'border-transparent text-ink-secondary hover:text-ink-primary'
-              }`}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap transition-all duration-200 ${isActive
+                  ? 'bg-gradient-to-r from-brand-700 to-indigo-700 text-white shadow-sm'
+                  : 'text-ink-secondary hover:bg-white/75 hover:text-ink-primary'
+                }`}
             >
               <span>{option.label}</span>
-              <span className="tabular-nums text-[11px] text-ink-muted">{count}</span>
+              <span
+                className={`tabular-nums rounded-full px-1.5 py-0 text-[10px] font-semibold ${isActive ? 'bg-white/20 text-white' : 'bg-surface-subtle text-ink-muted'
+                  }`}
+              >
+                {count}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* Flush Ledger Timeline Rows */}
+      {/* Frosted Timeline Ledger */}
       {filteredEvents.length === 0 ? (
-        <p className="py-6 text-sm text-ink-secondary">
+        <p className="glass-panel rounded-2xl p-6 text-sm text-ink-secondary">
           No active filings match the selected category.
         </p>
       ) : (
-        <div className="divide-y divide-border-subtle border-b border-border-subtle">
+        <div className="glass-panel divide-y divide-border-subtle/70 overflow-hidden rounded-2xl">
           {filteredEvents.map((event) => {
             const category = getEventCategory(event.form);
             const revision = event.filingId ? revisionByActiveId.get(event.filingId) : undefined;
@@ -170,11 +169,10 @@ export function TimelineSection({
             return (
               <div
                 key={`${String(event.sourceIndex)}-${event.filingId ?? event.form}`}
-                className={`grid gap-2 py-3.5 sm:grid-cols-[150px_1fr] sm:items-start sm:gap-6 ${
-                  event.hasWarning
-                    ? 'border-l-2 border-l-amber-500 bg-amber-50/35 pl-3'
-                    : 'hover:bg-surface-subtle/40'
-                }`}
+                className={`grid gap-2 px-5 py-4 transition-colors sm:grid-cols-[150px_1fr] sm:items-start sm:gap-6 ${event.hasWarning
+                    ? 'border-l-[3px] border-l-amber-500 bg-amber-50/45'
+                    : 'hover:bg-white/60'
+                  }`}
               >
                 <div className="shrink-0">
                   <p className="tabular-nums font-mono text-xs font-semibold text-ink-primary">

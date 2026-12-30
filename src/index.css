@@ -11,16 +11,16 @@
   --color-brand-100: #ede9fe;
   --color-brand-50: #f5f3ff;
 
-  --color-surface-canvas: #ffffff;
-  --color-surface-rail: #faf9fc;
+  --color-surface-canvas: #f5f3fa;
+  --color-surface-rail: #ffffff;
   --color-surface-card: #ffffff;
-  --color-surface-subtle: #f4f2f8;
-  --color-border-subtle: #e7e3ef;
-  --color-border-strong: #d1cadf;
+  --color-surface-subtle: #f1eef7;
+  --color-border-subtle: #e4def0;
+  --color-border-strong: #cbc2dc;
 
   --color-ink-primary: #171226;
-  --color-ink-secondary: #4e4663;
-  --color-ink-muted: #6c6482;
+  --color-ink-secondary: #4a4260;
+  --color-ink-muted: #685f7f;
 
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
@@ -40,7 +40,13 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--color-surface-canvas);
+    background-color: #f4f1fa;
+    background-image:
+      radial-gradient(at 8% 12%, rgba(167, 139, 250, 0.26) 0px, transparent 48%),
+      radial-gradient(at 92% 10%, rgba(129, 140, 248, 0.2) 0px, transparent 46%),
+      radial-gradient(at 85% 88%, rgba(232, 121, 249, 0.14) 0px, transparent 48%),
+      radial-gradient(at 15% 85%, rgba(196, 181, 253, 0.22) 0px, transparent 50%);
+    background-attachment: fixed;
     color: var(--color-ink-primary);
   }
 
@@ -52,4 +58,124 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Refined Glassmorphism Surfaces */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 10px 30px -10px rgba(46, 16, 101, 0.1),
+    0 2px 6px -1px rgba(46, 16, 101, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.glass-rail {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 6px 0 28px -12px rgba(46, 16, 101, 0.1);
+}
+
+.glass-tile {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(221, 214, 254, 0.75);
+  box-shadow:
+    0 6px 20px -8px rgba(46, 16, 101, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.glass-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgba(124, 58, 237, 0.38);
+  box-shadow:
+    0 14px 32px -12px rgba(91, 33, 182, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.glass-hero {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(245, 243, 255, 0.82) 55%,
+    rgba(238, 242, 255, 0.78) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 16px 40px -16px rgba(76, 29, 149, 0.18),
+    0 2px 8px -2px rgba(46, 16, 101, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Smooth Entrance Animations */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatOrb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0) scale(1.05);
+  }
+}
+
+.animate-view-in {
+  animation: viewEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-stagger-1 {
+  animation: viewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+}
+.animate-stagger-2 {
+  animation: viewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+.animate-stagger-3 {
+  animation: viewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
+}
+.animate-stagger-4 {
+  animation: viewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
+}
+
+.animate-orb {
+  animation: floatOrb 18s ease-in-out infinite;
+}
+
+.animate-orb-delayed {
+  animation: floatOrb 22s ease-in-out 4s infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-in,
+  .animate-stagger-1,
+  .animate-stagger-2,
+  .animate-stagger-3,
+  .animate-stagger-4,
+  .animate-orb,
+  .animate-orb-delayed {
+    animation: none !important;
+  }
+  .glass-tile:hover {
+    transform: none;
+  }
 }

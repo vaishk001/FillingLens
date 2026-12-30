@@ -85,41 +85,6 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!dataset) return;
-    const sectionIds: NavSectionId[] = [
-      'overview',
-      'financials',
-      'story',
-      'timeline',
-      'quality',
-      'explorer',
-    ];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) {
-          setActiveSection(visible.target.id as NavSectionId);
-        }
-      },
-      { rootMargin: '-18% 0px -65% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
-
-    for (const el of elements) {
-      observer.observe(el);
-    }
-    return () => {
-      observer.disconnect();
-    };
-  }, [dataset]);
-
   const handleDatasetLoaded = (result: ProcessedDatasetResult, sourceLabel: string) => {
     setDataset(result);
     setDatasetLabel(sourceLabel);
@@ -131,13 +96,21 @@ export function App() {
 
   const handleResetDemo = () => {
     setSelectedFilingId(null);
+    setActiveSection('overview');
     void loadDefaultDataset();
   };
 
   const qualityAlertCount = dataset?.dataQuality.summary.needsVerificationCount ?? 0;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-surface-canvas text-ink-primary lg:flex">
+    <div className="relative min-h-screen overflow-x-clip text-ink-primary lg:flex">
+      {/* Subtle Ambient Floating Gradient Orbs */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div className="animate-orb absolute -top-28 -left-20 h-96 w-96 rounded-full bg-brand-200/45 blur-3xl" />
+        <div className="animate-orb-delayed absolute top-1/3 -right-24 h-[28rem] w-[28rem] rounded-full bg-indigo-200/40 blur-3xl" />
+        <div className="animate-orb absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-fuchsia-200/30 blur-3xl" />
+      </div>
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
@@ -155,7 +128,7 @@ export function App() {
         onResetDemo={handleResetDemo}
       />
 
-      {/* Responsive Workspace Navigation (sticky tabs on mobile, left sidebar on lg+) */}
+      {/* Frosted Glass Workspace Navigation */}
       <SectionNav
         activeSection={activeSection}
         onSelect={setActiveSection}
@@ -171,30 +144,30 @@ export function App() {
         onRestoreSample={handleResetDemo}
       />
 
-      {/* Main Clean White Workspace Canvas */}
+      {/* Main Dedicated Section View Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-5xl flex-1 space-y-12 px-4 py-7 outline-none sm:px-8 sm:py-10 lg:px-12"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-7 sm:py-8 lg:px-10"
         >
           {isLoading ? (
             <div
-              className="animate-pulse space-y-6"
+              className="glass-panel animate-pulse space-y-6 rounded-2xl p-6 sm:p-8"
               aria-busy="true"
               aria-label="Loading filings dataset"
             >
-              <div className="h-4 w-36 rounded bg-surface-subtle" />
+              <div className="h-4 w-36 rounded bg-brand-100" />
               <div className="h-9 w-80 max-w-full rounded bg-surface-subtle" />
-              <div className="grid gap-4 border-y border-border-subtle py-5 sm:grid-cols-4">
-                <div className="h-16 rounded bg-surface-subtle" />
-                <div className="h-16 rounded bg-surface-subtle" />
-                <div className="h-16 rounded bg-surface-subtle" />
-                <div className="h-16 rounded bg-surface-subtle" />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="h-28 rounded-xl bg-surface-subtle" />
+                <div className="h-28 rounded-xl bg-surface-subtle" />
+                <div className="h-28 rounded-xl bg-surface-subtle" />
+                <div className="h-28 rounded-xl bg-surface-subtle" />
               </div>
             </div>
           ) : loadError ? (
-            <div className="flex flex-col gap-3 border-l-[3px] border-l-amber-500 bg-amber-50/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="glass-panel flex flex-col gap-3 rounded-2xl border-l-4 border-l-amber-500 p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <AlertCircle
                   className="mt-0.5 h-5 w-5 shrink-0 text-amber-800"
@@ -208,13 +181,13 @@ export function App() {
               <button
                 type="button"
                 onClick={handleResetDemo}
-                className="shrink-0 cursor-pointer rounded-md border border-amber-400 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 transition-colors hover:bg-amber-100"
+                className="shrink-0 cursor-pointer rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 transition-colors hover:bg-amber-100"
               >
                 Retry Sample Dataset
               </button>
             </div>
           ) : dataset ? (
-            <>
+            <div className="space-y-6">
               <DatasetStatusBanner
                 dataset={dataset}
                 onOpenAnalyzeModal={() => {
@@ -222,28 +195,40 @@ export function App() {
                 }}
               />
 
-              <CompanyOverview dataset={dataset} onSelectSource={setSelectedFilingId} />
-
-              <FinancialsSection
-                analytics={dataset.analytics}
-                onSelectSource={setSelectedFilingId}
-              />
-
-              <BusinessStorySection story={dataset.story} onSelectSource={setSelectedFilingId} />
-
-              <TimelineSection
-                timeline={dataset.timeline}
-                revisionHistory={dataset.revisionHistory}
-                onSelectSource={setSelectedFilingId}
-              />
-
-              <DataQualitySection
-                dataQuality={dataset.dataQuality}
-                onSelectSource={setSelectedFilingId}
-              />
-
-              <FilingExplorerSection dataset={dataset} />
-            </>
+              {/* Discrete Animated Section Views driven by Sidebar */}
+              <div key={activeSection} className="animate-view-in">
+                {activeSection === 'overview' ? (
+                  <CompanyOverview
+                    dataset={dataset}
+                    onSelectSource={setSelectedFilingId}
+                    onNavigate={setActiveSection}
+                  />
+                ) : activeSection === 'financials' ? (
+                  <FinancialsSection
+                    analytics={dataset.analytics}
+                    onSelectSource={setSelectedFilingId}
+                  />
+                ) : activeSection === 'story' ? (
+                  <BusinessStorySection
+                    story={dataset.story}
+                    onSelectSource={setSelectedFilingId}
+                  />
+                ) : activeSection === 'timeline' ? (
+                  <TimelineSection
+                    timeline={dataset.timeline}
+                    revisionHistory={dataset.revisionHistory}
+                    onSelectSource={setSelectedFilingId}
+                  />
+                ) : activeSection === 'quality' ? (
+                  <DataQualitySection
+                    dataQuality={dataset.dataQuality}
+                    onSelectSource={setSelectedFilingId}
+                  />
+                ) : (
+                  <FilingExplorerSection dataset={dataset} />
+                )}
+              </div>
+            </div>
           ) : null}
         </main>
 

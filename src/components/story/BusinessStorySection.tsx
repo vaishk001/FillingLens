@@ -30,11 +30,7 @@ function getChapterAccent(chapter: YearlyStoryChapter): {
 
 export function BusinessStorySection({ story, onSelectSource }: BusinessStorySectionProps) {
   return (
-    <section
-      id="story"
-      aria-labelledby="story-heading"
-      className="scroll-mt-16 space-y-6 border-t border-border-subtle pt-10"
-    >
+    <section id="story" aria-labelledby="story-heading" className="space-y-6">
       <SectionHeading
         id="story-heading"
         eyebrow="Plain-Language Narrative"
@@ -43,17 +39,17 @@ export function BusinessStorySection({ story, onSelectSource }: BusinessStorySec
       />
 
       {story.chapters.length === 0 ? (
-        <p className="border-y border-border-subtle py-6 text-sm text-ink-secondary">
+        <p className="glass-panel rounded-2xl p-6 text-sm text-ink-secondary">
           No story chapters available for this dataset.
         </p>
       ) : (
-        <div className="divide-y divide-border-subtle border-y border-border-subtle">
+        <div className="space-y-3.5">
           {story.chapters.map((chapter) => {
             const accent = getChapterAccent(chapter);
             return (
               <article
                 key={chapter.financialYear}
-                className="grid gap-3 py-5 md:grid-cols-[160px_1fr] md:gap-8"
+                className="glass-tile grid gap-3 rounded-2xl p-5 md:grid-cols-[160px_1fr] md:gap-8"
               >
                 {/* Left FY Index Column */}
                 <div className="flex flex-wrap items-center gap-2 md:flex-col md:items-start md:gap-1.5">
