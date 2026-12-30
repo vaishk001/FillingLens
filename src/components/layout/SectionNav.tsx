@@ -11,7 +11,9 @@ import {
   Table2,
   Upload,
 } from 'lucide-react';
+import type { ProcessedDatasetResult } from '../../types/normalization';
 import { downloadJsonTemplate } from '../../utils';
+import { ExportReportMenu } from '../ui/ExportReportMenu';
 
 export type NavSectionId =
   'overview' | 'financials' | 'story' | 'timeline' | 'quality' | 'explorer';
@@ -58,6 +60,7 @@ export interface SectionNavProps {
   totalCount?: number | undefined;
   onOpenAnalyzeModal?: (() => void) | undefined;
   onRestoreSample?: (() => void) | undefined;
+  dataset?: ProcessedDatasetResult | null | undefined;
 }
 
 export function SectionNav({
@@ -71,6 +74,7 @@ export function SectionNav({
   totalCount,
   onOpenAnalyzeModal,
   onRestoreSample,
+  dataset = null,
 }: SectionNavProps) {
   return (
     <aside className="glass-rail sticky top-0 z-20 shrink-0 border-b lg:flex lg:h-screen lg:w-64 lg:flex-col lg:border-r lg:border-b-0">
@@ -174,6 +178,7 @@ export function SectionNav({
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             Analyze Another Company
           </button>
+          <ExportReportMenu dataset={dataset} placement="up" />
           <div className="flex flex-col gap-1">
             <button
               type="button"

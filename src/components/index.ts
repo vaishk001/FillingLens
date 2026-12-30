@@ -4,6 +4,7 @@
 
 export { Badge, type BadgeProps, type BadgeVariant } from './ui/Badge';
 export { Card, CardHeader, type CardHeaderProps, type CardProps } from './ui/Card';
+export { ExportReportMenu, type ExportReportMenuProps } from './ui/ExportReportMenu';
 export { MetricCard, type MetricCardProps } from './ui/MetricCard';
 export { SectionHeading, type SectionHeadingProps } from './ui/SectionHeading';
 export { SourceRecordModal, type SourceRecordModalProps } from './ui/SourceRecordModal';

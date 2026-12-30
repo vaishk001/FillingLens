@@ -56,9 +56,13 @@ function formatEvidenceValue(value: unknown): string {
 
 function FindingRow({
   finding,
+  isExpanded,
+  onToggle,
   onSelectSource,
 }: {
   finding: DataQualityFinding;
+  isExpanded: boolean;
+  onToggle: () => void;
   onSelectSource: (filingId: string) => void;
 }) {
   const meta = getStatusMeta(finding.status);
@@ -66,107 +70,157 @@ function FindingRow({
   const originalEntries = Object.entries(finding.originalValues);
   const evidenceEntries = Object.entries(finding.evidence);
   const hasDetails = originalEntries.length > 0 || evidenceEntries.length > 0;
+  const panelId = `dq-panel-${finding.id}`;
 
   return (
-    <div className={`border-l-[3px] py-5 pr-5 pl-4 sm:pl-5 ${meta.accentBorder}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={meta.badgeVariant}>
-            <Icon className="h-3 w-3" aria-hidden="true" />
-            {meta.label}
-          </Badge>
-          {finding.financialYear ? (
-            <span className="text-xs font-medium text-ink-secondary">
-              FY {finding.financialYear}
-            </span>
-          ) : null}
-          <span className="font-mono text-[10px] text-ink-muted">{finding.code}</span>
+    <div className={`border-l-[3px] ${meta.accentBorder}`}>
+      {/* Horizontal Compact Finding Header Row */}
+      <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={meta.badgeVariant}>
+              <Icon className="h-3 w-3" aria-hidden="true" />
+              {meta.label}
+            </Badge>
+            {finding.financialYear ? (
+              <span className="text-xs font-medium text-ink-secondary">
+                FY {finding.financialYear}
+              </span>
+            ) : null}
+            <span className="font-mono text-[10px] text-ink-muted">{finding.code}</span>
+          </div>
+
+          <h3 className="text-sm font-semibold tracking-tight text-white sm:text-base">
+            {finding.title}
+          </h3>
         </div>
 
-        {finding.filingIds.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {finding.filingIds.map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  onSelectSource(id);
-                }}
-                className="cursor-pointer font-mono text-[11px] font-medium text-cyan-300 underline decoration-cyan-400/35 underline-offset-2 transition-colors hover:text-cyan-200"
-              >
-                [{id}]
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
+        <div className="flex shrink-0 items-center gap-3">
+          {finding.filingIds.length > 0 ? (
+            <div className="hidden flex-wrap items-center justify-end gap-1.5 sm:flex">
+              {finding.filingIds.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    onSelectSource(id);
+                  }}
+                  className="cursor-pointer font-mono text-[11px] font-medium text-cyan-300 underline decoration-cyan-400/35 underline-offset-2 transition-colors hover:text-cyan-200"
+                >
+                  [{id}]
+                </button>
+              ))}
+            </div>
+          ) : null}
 
-      <h3 className="mt-2 text-sm font-semibold tracking-tight text-white sm:text-base">
-        {finding.title}
-      </h3>
-      <p className="mt-1 max-w-3xl text-sm leading-6 text-ink-secondary">{finding.explanation}</p>
-
-      <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-5 text-ink-secondary">
-        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
-        <span>
-          <strong className="font-semibold text-white">How handled:</strong>{' '}
-          {finding.handlingDecision}
-        </span>
-      </p>
-
-      {hasDetails ? (
-        <details className="group mt-2.5">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-cyan-300 hover:text-cyan-200">
+          <button
+            type="button"
+            aria-expanded={isExpanded}
+            aria-controls={panelId}
+            aria-label={
+              isExpanded
+                ? `Collapse details for ${finding.title}`
+                : `Expand details for ${finding.title}`
+            }
+            onClick={onToggle}
+            className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-all duration-200 ${
+              isExpanded
+                ? 'border-emerald-400/45 bg-emerald-500/18 text-emerald-200'
+                : 'border-white/15 bg-white/6 text-ink-secondary hover:border-white/25 hover:bg-white/12 hover:text-white'
+            }`}
+          >
             <ChevronDown
-              className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
+              className={`h-4 w-4 transition-transform duration-200 ${
+                isExpanded ? 'rotate-180' : ''
+              }`}
               aria-hidden="true"
             />
-            Original values &amp; evidence
-          </summary>
-          <div className="mt-2 grid gap-4 rounded-xl border border-white/10 bg-slate-950/60 px-3.5 py-3 text-xs sm:grid-cols-2">
-            {originalEntries.length > 0 ? (
-              <div>
-                <p className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
-                  Original Values
-                </p>
-                <dl className="mt-1.5 space-y-1">
-                  {originalEntries.map(([key, value]) => (
-                    <div key={key} className="flex justify-between gap-3">
-                      <dt className="text-ink-muted">{key}</dt>
-                      <dd className="tabular-nums text-right font-mono text-[11px] text-white">
-                        {formatEvidenceValue(value)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ) : null}
+          </button>
+        </div>
+      </div>
 
-            {evidenceEntries.length > 0 ? (
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
-                  Supporting Evidence
-                </p>
-                <dl className="mt-1.5 space-y-1">
-                  {evidenceEntries.map(([key, value]) => (
-                    <div
-                      key={key}
-                      className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3"
-                    >
-                      <dt className="text-ink-muted">{key}</dt>
-                      <dd
-                        className="tabular-nums font-mono text-[11px] break-all text-white sm:text-right"
-                        title={formatEvidenceValue(value)}
+      {/* Collapsible Details Drawer */}
+      {isExpanded ? (
+        <div
+          id={panelId}
+          className="space-y-3 border-t border-white/8 bg-slate-950/40 px-4 py-4 sm:px-5"
+        >
+          {finding.filingIds.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5 sm:hidden">
+              {finding.filingIds.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    onSelectSource(id);
+                  }}
+                  className="cursor-pointer font-mono text-[11px] font-medium text-cyan-300 underline decoration-cyan-400/35 underline-offset-2 transition-colors hover:text-cyan-200"
+                >
+                  [{id}]
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <p className="max-w-3xl text-sm leading-6 text-ink-secondary">{finding.explanation}</p>
+
+          <p className="flex items-start gap-1.5 text-xs leading-5 text-ink-secondary">
+            <ShieldCheck
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300"
+              aria-hidden="true"
+            />
+            <span>
+              <strong className="font-semibold text-white">How handled:</strong>{' '}
+              {finding.handlingDecision}
+            </span>
+          </p>
+
+          {hasDetails ? (
+            <div className="mt-2 grid gap-4 rounded-xl border border-white/10 bg-slate-950/60 px-3.5 py-3 text-xs sm:grid-cols-2">
+              {originalEntries.length > 0 ? (
+                <div>
+                  <p className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
+                    Original Values
+                  </p>
+                  <dl className="mt-1.5 space-y-1">
+                    {originalEntries.map(([key, value]) => (
+                      <div key={key} className="flex justify-between gap-3">
+                        <dt className="text-ink-muted">{key}</dt>
+                        <dd className="tabular-nums text-right font-mono text-[11px] text-white">
+                          {formatEvidenceValue(value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : null}
+
+              {evidenceEntries.length > 0 ? (
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
+                    Supporting Evidence
+                  </p>
+                  <dl className="mt-1.5 space-y-1">
+                    {evidenceEntries.map(([key, value]) => (
+                      <div
+                        key={key}
+                        className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3"
                       >
-                        {formatEvidenceValue(value)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ) : null}
-          </div>
-        </details>
+                        <dt className="text-ink-muted">{key}</dt>
+                        <dd
+                          className="tabular-nums font-mono text-[11px] break-all text-white sm:text-right"
+                          title={formatEvidenceValue(value)}
+                        >
+                          {formatEvidenceValue(value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -174,6 +228,7 @@ function FindingRow({
 
 export function DataQualitySection({ dataQuality, onSelectSource }: DataQualitySectionProps) {
   const [filter, setFilter] = useState<FilterStatus>('all');
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const { summary, findings } = dataQuality;
 
   const filteredFindings = useMemo(() => {
@@ -186,6 +241,29 @@ export function DataQualitySection({ dataQuality, onSelectSource }: DataQualityS
     };
     return [...base].sort((a, b) => rank[a.status] - rank[b.status]);
   }, [findings, filter]);
+
+  const allVisibleExpanded =
+    filteredFindings.length > 0 && filteredFindings.every((f) => expandedIds.has(f.id));
+
+  const toggleFinding = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const toggleAllVisible = () => {
+    if (allVisibleExpanded) {
+      setExpandedIds(new Set());
+    } else {
+      setExpandedIds(new Set(filteredFindings.map((f) => f.id)));
+    }
+  };
 
   return (
     <section id="quality" aria-labelledby="quality-heading" className="space-y-6">
@@ -268,27 +346,38 @@ export function DataQualitySection({ dataQuality, onSelectSource }: DataQualityS
         </button>
       </div>
 
-      {/* Filter Indicator */}
+      {/* Filter Indicator + Expand/Collapse All */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
         <span>
           Showing <strong className="font-semibold text-white">{filteredFindings.length}</strong> of{' '}
           {summary.totalFindings} finding(s)
           {filter !== 'all' ? ` · filtered by ${filter.replace('_', ' ')}` : ''}
         </span>
-        {filter !== 'all' ? (
-          <button
-            type="button"
-            onClick={() => {
-              setFilter('all');
-            }}
-            className="cursor-pointer font-medium text-emerald-300 hover:text-emerald-200"
-          >
-            Show all findings
-          </button>
-        ) : null}
+        <div className="flex items-center gap-3">
+          {filter !== 'all' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setFilter('all');
+              }}
+              className="cursor-pointer font-medium text-emerald-300 hover:text-emerald-200"
+            >
+              Show all findings
+            </button>
+          ) : null}
+          {filteredFindings.length > 0 ? (
+            <button
+              type="button"
+              onClick={toggleAllVisible}
+              className="cursor-pointer rounded-lg border border-white/15 bg-slate-950/60 px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-emerald-400/35 hover:text-white"
+            >
+              {allVisibleExpanded ? 'Collapse all' : 'Expand all'}
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      {/* Dark Glass Ledger Finding Rows */}
+      {/* Dark Glass Horizontal Finding Rows with Dropdowns */}
       {filteredFindings.length === 0 ? (
         <p className="glass-panel rounded-2xl p-6 text-sm text-ink-secondary">
           No data-quality findings match the selected filter.
@@ -296,7 +385,15 @@ export function DataQualitySection({ dataQuality, onSelectSource }: DataQualityS
       ) : (
         <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-3xl">
           {filteredFindings.map((finding) => (
-            <FindingRow key={finding.id} finding={finding} onSelectSource={onSelectSource} />
+            <FindingRow
+              key={finding.id}
+              finding={finding}
+              isExpanded={expandedIds.has(finding.id)}
+              onToggle={() => {
+                toggleFinding(finding.id);
+              }}
+              onSelectSource={onSelectSource}
+            />
           ))}
         </div>
       )}

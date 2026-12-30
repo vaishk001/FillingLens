@@ -70,6 +70,33 @@ function getCategoryIcon(category: Exclude<TimelineCategory, 'all'>) {
   }
 }
 
+function getConnectorNodeClass(
+  category: Exclude<TimelineCategory, 'all'>,
+  hasWarning: boolean,
+  isRevised: boolean
+): string {
+  if (hasWarning) {
+    return 'border-amber-400 bg-amber-400/25 shadow-[0_0_10px_rgba(251,191,36,0.65)]';
+  }
+  if (isRevised) {
+    return 'border-violet-400 bg-violet-400/25 shadow-[0_0_10px_rgba(167,139,250,0.6)]';
+  }
+  switch (category) {
+    case 'financials':
+      return 'border-emerald-400 bg-emerald-400/25 shadow-[0_0_10px_rgba(52,211,153,0.5)]';
+    case 'incorporation':
+      return 'border-cyan-400 bg-cyan-400/25 shadow-[0_0_10px_rgba(34,211,238,0.5)]';
+    case 'leadership':
+      return 'border-violet-300 bg-violet-300/25';
+    case 'funding':
+      return 'border-amber-300 bg-amber-300/25';
+    case 'loans':
+      return 'border-sky-400 bg-sky-400/25';
+    case 'annual_returns':
+      return 'border-slate-400 bg-slate-400/25';
+  }
+}
+
 export function TimelineSection({
   timeline,
   revisionHistory,
@@ -153,40 +180,71 @@ export function TimelineSection({
         })}
       </div>
 
-      {/* Dark Glass Timeline Ledger */}
+      {/* Dark Glass Timeline Ledger with Vertical Connector Rail */}
       {filteredEvents.length === 0 ? (
         <p className="glass-panel rounded-2xl p-6 text-sm text-ink-secondary">
           No active filings match the selected category.
         </p>
       ) : (
-        <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-3xl">
-          {filteredEvents.map((event) => {
+        <div className="glass-panel overflow-hidden rounded-3xl">
+          {filteredEvents.map((event, idx) => {
             const category = getEventCategory(event.form);
             const revision = event.filingId ? revisionByActiveId.get(event.filingId) : undefined;
             const dateWasConverted =
               event.rawFiled !== null &&
               event.filedDateIso !== null &&
               event.rawFiled !== event.filedDateIso;
+            const isFirst = idx === 0;
+            const isLast = idx === filteredEvents.length - 1;
+            const nodeClass = getConnectorNodeClass(
+              category,
+              event.hasWarning,
+              revision !== undefined
+            );
 
             return (
               <div
                 key={`${String(event.sourceIndex)}-${event.filingId ?? event.form}`}
-                className={`grid gap-2 px-5 py-4 transition-colors sm:grid-cols-[150px_1fr] sm:items-start sm:gap-6 ${
+                className={`grid grid-cols-[20px_1fr] gap-x-3 px-4 transition-colors sm:grid-cols-[138px_28px_1fr] sm:gap-x-4 sm:px-5 ${
                   event.hasWarning
                     ? 'border-l-[3px] border-l-amber-400 bg-amber-500/8'
                     : 'hover:bg-white/5'
-                }`}
+                } ${!isLast ? 'border-b border-white/8' : ''}`}
               >
-                <div className="shrink-0">
+                {/* Date Column (desktop/tablet col 1) */}
+                <div className="hidden shrink-0 py-4 text-right sm:block">
                   <p className="tabular-nums font-mono text-xs font-semibold text-white">
                     {event.filedDateIso ?? event.rawFiled ?? 'Unavailable'}
                   </p>
-                  <p className="text-[10px] text-ink-muted">
+                  <p className="mt-0.5 text-[10px] text-ink-muted">
                     Filed date{dateWasConverted ? ` (raw: ${event.rawFiled ?? ''})` : ''}
                   </p>
                 </div>
 
-                <div className="min-w-0">
+                {/* Vertical Timeline Connector Rail (col 2 on desktop, col 1 on mobile) */}
+                <div className="relative flex justify-center" aria-hidden="true">
+                  {/* Top connector segment ending at node center */}
+                  {!isFirst ? (
+                    <span className="absolute top-0 left-1/2 h-[26px] w-px -translate-x-1/2 bg-gradient-to-b from-white/15 to-white/30" />
+                  ) : null}
+                  {/* Bottom connector segment starting at node center */}
+                  {!isLast ? (
+                    <span className="absolute top-[26px] bottom-0 left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-white/30 to-white/15" />
+                  ) : null}
+                  {/* Glowing status node aligned with event heading */}
+                  <span
+                    className={`relative z-10 mt-5 h-3 w-3 shrink-0 rounded-full border-2 bg-slate-950 ${nodeClass}`}
+                  />
+                </div>
+
+                {/* Filing Details Column */}
+                <div className="min-w-0 py-4">
+                  {/* Mobile compact date line */}
+                  <p className="tabular-nums mb-1 font-mono text-[11px] font-semibold text-ink-muted sm:hidden">
+                    {event.filedDateIso ?? event.rawFiled ?? 'Unavailable'}
+                    {dateWasConverted ? ` (raw: ${event.rawFiled ?? ''})` : ''}
+                  </p>
+
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">

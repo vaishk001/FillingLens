@@ -1,10 +1,13 @@
 import { FileSearch, RotateCcw, Upload } from 'lucide-react';
+import type { ProcessedDatasetResult } from '../../types/normalization';
+import { ExportReportMenu } from '../ui/ExportReportMenu';
 
 export interface HeaderProps {
   datasetLabel: string;
   isCustomDataset: boolean;
   onOpenAnalyzeModal: () => void;
   onResetDemo: () => void;
+  dataset?: ProcessedDatasetResult | null | undefined;
 }
 
 /**
@@ -16,6 +19,7 @@ export function Header({
   isCustomDataset,
   onOpenAnalyzeModal,
   onResetDemo,
+  dataset = null,
 }: HeaderProps) {
   return (
     <header className="glass-rail border-b lg:hidden">
@@ -36,6 +40,8 @@ export function Header({
         </div>
 
         <div className="flex min-w-0 items-center gap-1.5">
+          <ExportReportMenu dataset={dataset} compact placement="down" />
+
           <button
             type="button"
             onClick={onOpenAnalyzeModal}

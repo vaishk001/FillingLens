@@ -280,4 +280,52 @@ describe('FillingLens end-to-end user journeys', () => {
     fireEvent.click(within(explorer as HTMLElement).getByRole('button', { name: 'Next page' }));
     expect(explorer?.textContent).toContain('Showing 11–20 of 120 matching record(s)');
   }, 15000);
+
+  it('supports Export Report menu, Business Story dropdowns, and Data Quality dropdowns', async () => {
+    render(<App />);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Tarangini Packaging Private Limited' })
+      ).toBeTruthy();
+    });
+
+    // 1. Export Report menu opens and lists all 4 export options
+    const exportBtn = screen.getAllByRole('button', { name: /Export Report/i })[0] as HTMLElement;
+    fireEvent.click(exportBtn);
+    const exportMenu = screen.getByRole('menu', { name: 'Export report options' });
+    expect(
+      within(exportMenu).getByRole('menuitem', { name: /Full Report \(JSON\)/i })
+    ).toBeTruthy();
+    expect(
+      within(exportMenu).getByRole('menuitem', { name: /Financial Ledger \(CSV\)/i })
+    ).toBeTruthy();
+    expect(
+      within(exportMenu).getByRole('menuitem', { name: /Data Quality Audit \(CSV\)/i })
+    ).toBeTruthy();
+    expect(
+      within(exportMenu).getByRole('menuitem', { name: /Print \/ Save as PDF/i })
+    ).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu', { name: 'Export report options' })).toBeNull();
+
+    // 2. Business Story cards start collapsed and toggle via dropdown buttons
+    const nav = screen.getByRole('navigation', { name: 'Report sections' });
+    fireEvent.click(within(nav).getByRole('link', { name: /Business Story/i }));
+    const expandFirstStory = screen.getByRole('button', {
+      name: /Expand FY 2016-17 story details/i,
+    });
+    expect(expandFirstStory.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(expandFirstStory);
+    expect(expandFirstStory.getAttribute('aria-expanded')).toBe('true');
+    const storySection = document.getElementById('story');
+    expect(storySection?.textContent).toContain('Meera Joshi');
+
+    // 3. Data Quality finding rows start collapsed and expand individually or via Expand all
+    fireEvent.click(within(nav).getByRole('link', { name: /Data Quality/i }));
+    const expandAllBtn = screen.getByRole('button', { name: 'Expand all' });
+    fireEvent.click(expandAllBtn);
+    const qualitySection = document.getElementById('quality');
+    expect(qualitySection?.textContent).toContain('How handled:');
+    expect(screen.getByRole('button', { name: 'Collapse all' })).toBeTruthy();
+  });
 });

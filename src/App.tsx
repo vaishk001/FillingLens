@@ -122,6 +122,7 @@ export function App() {
       <Header
         datasetLabel={datasetLabel}
         isCustomDataset={isCustomDataset}
+        dataset={dataset}
         onOpenAnalyzeModal={() => {
           setIsAnalyzeModalOpen(true);
         }}
@@ -138,6 +139,7 @@ export function App() {
         isCustomDataset={isCustomDataset}
         activeCount={dataset?.summary.activeRecordCount}
         totalCount={dataset?.summary.totalRecords}
+        dataset={dataset}
         onOpenAnalyzeModal={() => {
           setIsAnalyzeModalOpen(true);
         }}

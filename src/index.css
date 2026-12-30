@@ -247,3 +247,37 @@
     transform: none;
   }
 }
+
+@media print {
+  html,
+  body {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  aside,
+  header,
+  footer {
+    display: none !important;
+  }
+
+  .glass-panel,
+  .glass-hero,
+  .glass-tile {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+  }
+
+  .text-white,
+  .text-ink-primary {
+    color: #0f172a !important;
+  }
+
+  .text-ink-secondary,
+  .text-ink-muted {
+    color: #475569 !important;
+  }
+}
