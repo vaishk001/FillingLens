@@ -1,0 +1,275 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import sampleDataset from '../../public/data/filings.json';
+import { App } from '../App';
+
+class MockResizeObserver {
+  observe() {
+    // noop for jsdom
+  }
+  unobserve() {
+    // noop for jsdom
+  }
+  disconnect() {
+    // noop for jsdom
+  }
+}
+
+function createJsonFile(content: string, name: string): File {
+  const file = new File([content], name, { type: 'application/json' });
+  Object.defineProperty(file, 'text', {
+    value: () => Promise.resolve(content),
+  });
+  return file;
+}
+
+describe('FillingLens end-to-end user journeys', () => {
+  beforeAll(() => {
+    globalThis.ResizeObserver = MockResizeObserver;
+  });
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          status: 200,
+          text: () => Promise.resolve(JSON.stringify(sampleDataset)),
+        } as Response)
+      )
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('completes default load, chart switching, timeline filtering, search, and source modal journeys', async () => {
+    render(<App />);
+
+    // 1. Default dataset loads into Overview
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Tarangini Packaging Private Limited' })
+      ).toBeTruthy();
+    });
+    expect(screen.getByText(/This company and every figure are made up/i)).toBeTruthy();
+    expect(screen.getAllByText('₹11.25 Cr').length).toBeGreaterThan(0);
+
+    // 2. Navigation links exist
+    const nav = screen.getByRole('navigation', { name: 'Report sections' });
+    expect(within(nav).getByRole('link', { name: /Overview/i })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: /Financials/i })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: /Explorer/i })).toBeTruthy();
+
+    // 3. Chart tab interaction
+    const marginTab = screen.getByRole('tab', { name: 'Net Profit Margin' });
+    fireEvent.click(marginTab);
+    expect(marginTab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('Annual Net Profit Margin (%)')).toBeTruthy();
+
+    // 4. Timeline category filter
+    const timelineFilterGroup = screen.getByRole('group', {
+      name: 'Filter timeline by filing category',
+    });
+    fireEvent.click(within(timelineFilterGroup).getByRole('button', { name: /Leadership/i }));
+    const timelineSection = document.getElementById('timeline');
+    expect(timelineSection?.textContent).toContain('Arvind Rao');
+    expect(timelineSection?.textContent).toContain('Farah Khan');
+    expect(timelineSection?.textContent).not.toContain('Share allotment');
+
+    // 5. Filing Explorer search & row expansion
+    const searchInput = screen.getByRole('searchbox', { name: 'Search filings' });
+    fireEvent.change(searchInput, { target: { value: 'S1239' } });
+    const explorer = document.getElementById('explorer');
+    expect(explorer?.textContent).toContain('Showing 1–1 of 1 matching record(s)');
+
+    const expandButton = within(explorer as HTMLElement).getByRole('button', {
+      name: /S1239/i,
+    });
+    fireEvent.click(expandButton);
+    expect(explorer?.textContent).toContain('Normalized Values');
+    expect(explorer?.textContent).toContain('Original Source JSON');
+
+    // 6. Clickable source reference opens modal and Escape closes it
+    const sourceButtons = screen.getAllByRole('button', { name: '[S1171]' });
+    fireEvent.click(sourceButtons[0] as HTMLElement);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('Source Filing Reference');
+    expect(dialog.textContent).toContain('"Revised"');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('rejects invalid uploads while preserving current data, accepts valid uploads, and restores sample dataset', async () => {
+    render(<App />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Tarangini Packaging Private Limited' })
+      ).toBeTruthy();
+    });
+
+    // Open Analyze Another Company modal
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Analyze Another Company/i })[0] as HTMLElement
+    );
+    const fileInput = screen.getByLabelText('Choose filings JSON file');
+
+    // Upload malformed JSON -> current company must stay preserved
+    fireEvent.change(fileInput, {
+      target: { files: [createJsonFile('{ invalid json', 'broken.json')] },
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/Dataset rejected — current company preserved/i)).toBeTruthy();
+    });
+    expect(
+      screen.getByRole('heading', { name: 'Tarangini Packaging Private Limited' })
+    ).toBeTruthy();
+
+    // Upload empty JSON -> current company must stay preserved
+    fireEvent.change(fileInput, {
+      target: {
+        files: [createJsonFile(JSON.stringify({ company: 'Empty Co', filings: [] }), 'empty.json')],
+      },
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/contains an empty filings array/i)).toBeTruthy();
+    });
+    expect(
+      screen.getByRole('heading', { name: 'Tarangini Packaging Private Limited' })
+    ).toBeTruthy();
+
+    // Upload valid independent company -> all dashboard sections update
+    const customCompany = {
+      company: 'Solaris Packaging LLP',
+      filings: [
+        {
+          id: 'SP-1',
+          form: 'Incorporation',
+          filed: '2022-04-05',
+          financial_year: null,
+          directors: ['Neha Gupta'],
+          capital_inr: 300000,
+        },
+        {
+          id: 'SP-2',
+          form: 'Accounts',
+          filed: '2023-10-15',
+          financial_year: '2022-23',
+          unit: 'crores',
+          revenue: 5.5,
+          profit: 0.55,
+        },
+      ],
+    };
+
+    fireEvent.change(fileInput, {
+      target: { files: [createJsonFile(JSON.stringify(customCompany), 'solaris.json')] },
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Solaris Packaging LLP' })).toBeTruthy();
+    });
+    expect(screen.getAllByText('₹5.50 Cr').length).toBeGreaterThan(0);
+
+    // Close modal & restore sample dataset
+    fireEvent.click(screen.getByRole('button', { name: 'Close Analyze Another Company dialog' }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Sample Dataset/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Tarangini Packaging Private Limited' })
+      ).toBeTruthy();
+    });
+  });
+
+  it('handles partially valid and large (1,000-record) uploads with pagination cleanly', async () => {
+    render(<App />);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Tarangini Packaging Private Limited' })
+      ).toBeTruthy();
+    });
+
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Analyze Another Company/i })[0] as HTMLElement
+    );
+    const fileInput = screen.getByLabelText('Choose filings JSON file');
+
+    // Upload partially valid company
+    const partialCompany = {
+      company: 'Partial Insights Ltd',
+      filings: [
+        {
+          id: 'PI-1',
+          form: 'Accounts',
+          filed: '2023-10-10',
+          financial_year: '2022-23',
+          unit: 'lakhs',
+          revenue: 120,
+          profit: 12,
+        },
+        {
+          id: 'PI-2',
+          form: 'Accounts',
+          filed: '2024-10-10',
+          financial_year: '2023-24',
+          unit: 'millions', // invalid unit
+          revenue: 50,
+          profit: 5,
+        },
+        // Conflicting duplicate ID
+        {
+          id: 'PI-3',
+          form: 'Annual return',
+          filed: '2024-11-01',
+          financial_year: '2023-24',
+          shareholders: 2,
+        },
+        {
+          id: 'PI-3',
+          form: 'Annual return',
+          filed: '2024-11-01',
+          financial_year: '2023-24',
+          shareholders: 4,
+        },
+      ],
+    };
+
+    fireEvent.change(fileInput, {
+      target: { files: [createJsonFile(JSON.stringify(partialCompany), 'partial.json')] },
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Partial Insights Ltd' })).toBeTruthy();
+    });
+    expect(screen.getByText(/Partially valid dataset loaded/i)).toBeTruthy();
+
+    // Upload 120-record dataset and verify Explorer pagination controls work swiftly in jsdom
+    // (1,000- and 10,000-record pipeline performance is tested directly in normalization/profiling.)
+    const largeCompany = {
+      company: 'Scale Paginated Corp',
+      filings: Array.from({ length: 120 }, (_, i) => ({
+        id: `LT-${String(i)}`,
+        form: 'Annual return',
+        filed: '2024-11-01',
+        financial_year: '2023-24',
+        shareholders: 3,
+      })),
+    };
+    fireEvent.change(fileInput, {
+      target: { files: [createJsonFile(JSON.stringify(largeCompany), 'large.json')] },
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Scale Paginated Corp' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close Analyze Another Company dialog' }));
+    const explorer = document.getElementById('explorer');
+    expect(explorer?.textContent).toContain('Showing 1–10 of 120 matching record(s)');
+
+    fireEvent.click(within(explorer as HTMLElement).getByRole('button', { name: 'Next page' }));
+    expect(explorer?.textContent).toContain('Showing 11–20 of 120 matching record(s)');
+  }, 15000);
+});

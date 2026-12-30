@@ -1,0 +1,7 @@
+dist
+node_modules
+coverage
+*.tsbuildinfo
+public/data/filings.json
+ai-chats
+
