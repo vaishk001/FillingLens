@@ -2009,112 +2009,39 @@ Execute the prompts individually, modify them according to your requirements, an
 
 ## You
 
-🖼️ [Uploaded image: Screenshot_2026-12-30-11-23-14-45_40deb401b9ffe8e1df2f1cc5ba480b12.jpg — JPG, 86 KB]
-🖼️ [Uploaded image: Screenshot_2026-12-30-11-21-17-43_40deb401b9ffe8e1df2f1cc5ba480b12.jpg — JPG, 115 KB]
-How to make that md file of the AI chat 
-Like bro I am using using Chatgpt so there's no option to export chat as a file ,etx
+Ok done I have improved the UI .
+I will submit it soon , give me the checklist in short
 
 ## ChatGPT
 
-Bro, you don't need to manually copy the entire conversation into a Markdown file. 😄 FileSure has specifically mentioned using a **chat-export browser extension** for this purpose.
+# FillingLens — Final Submission Checklist
 
-Since you're currently using the ChatGPT mobile app, switch to Chrome on your laptop.
+**Deadline: 1 January 2027, 11:59 PM IST**
 
-## Step 1 — Install a ChatGPT export extension
+{@body const sections = [{name:"1. Project verification",items:["Default company loads automatically","Revenue, profit and company story are accurate","All hidden data issues are detected and explained","Custom JSON upload and invalid inputs work","Mobile and desktop UI verified","Tests, typecheck, lint and build pass"]},{name:"2. GitHub repository",items:["Repository is public and latest code is pushed","README includes setup, features and tech stack","Architecture and data quality documentation updated","Original filings.json preserved","No secrets or unnecessary files"]},{name:"3. Deployment",items:["Website deployed on Vercel or another free host","Live URL works in incognito without login","No console errors or broken features"]},{name:"4. AI conversation history (Mandatory)",items:["Export all relevant AI chats as unedited .md files","Include ChatGPT and coding-agent conversations","Save exports inside the ai-chats/ repository folder","Generate ChatGPT conversation share links","Verify exported chats contain complete user messages"]},{name:"5. Demonstration video (Mandatory)",items:["Approximately 5 minutes, maximum 10 minutes","Camera and screen sharing enabled","Demonstrate the application and data flow","Explain architectural decisions and trade-offs","Show how you steered AI","Show a genuine AI mistake and how you fixed it","Speak naturally without reading a script"]},{name:"6. Final submission",items:["Live website link","Public GitHub repository link","AI conversation share links and Markdown exports","Accessible demonstration video link","Submit through FileSure's Send your work tab"]}]}
+{@body const [done,setDone] = DIL.useState({})}
+{@body const total = sections.reduce((n,s)=>n+s.items.length,0)}
+{@body const count = Object.values(done).filter(Boolean).length}
+<card gap={3}>
+  <row align="center">
+    <title size="lg">{count}/{total} completed</title>
+    <spacer/>
+    <text color="secondary">{Math.round(count/total*100)}%</text>
+  </row>
+  <box height={2} background="surface-tertiary" radius="full" clip={true}>
+    <box height={2} width={`${count/total*100}%`} background="#16a34a" radius="full"/>
+  </box>
+  {#each sections as section,i}
+    <divider/>
+    **{section.name}**
+    {#each section.items as item,j}
+      <checkbox key={`${i}-${j}`} checked={!!done[`${i}-${j}`]} onChange={v=>setDone(old=>({...old,[`${i}-${j}`]:v}))} lineThrough={!!done[`${i}-${j}`]}>{item}</checkbox>
+    {/each}
+  {/each}
+</card>
 
-Open the Chrome Web Store and search for either of these extensions:
+**Important:** FileSure will not review your project without the AI chats and demonstration video.
 
-- <Link url="https://chromewebstore.google.com/search/ChatGPT%20Exporter" title="ChatGPT Exporter"/>
-- <Link url="https://chromewebstore.google.com/search/ChatGPT%20to%20Markdown" title="ChatGPT to Markdown"/>
+For the video, you already have a genuine example of AI steering: the three bugs discovered during your Phase 2 audit. Explain how you identified them and demonstrate the actual fixes.
 
-Choose an extension that supports exporting **complete conversations in Markdown (.md)** format. Check its permissions and reviews before installing.
-
-## Step 2 — Export this ChatGPT conversation
-
-1. Open <Link url="https://chatgpt.com/" title="ChatGPT"/> on your laptop.
-2. Log in using the same account.
-3. Open this FillingLens conversation from your chat history.
-4. Click the installed extension.
-5. Select the complete conversation.
-6. Choose **Markdown (.md)** as the export format.
-7. Save the file as `chatgpt-fillinglens.md`.
-
-The exact export buttons may differ depending on the extension you install.
-
-## Step 3 — Generate the share link
-
-Open this conversation and click **Share → Create link → Copy link**.
-
-Your shared link should look like:
-
-```text
-https://chatgpt.com/share/xxxxxxxx
-```
-
-Paste that link into FileSure's **Your AI chats** field.
-
-Do not copy the normal private conversation URL from your browser's address bar.
-
-## Step 4 — Export your coding agent conversations too
-
-Since you have also used a coding agent to implement FillingLens, you need to include those conversations as well.
-
-| Conversation | Required export |
-|---|---|
-| ChatGPT — Project planning and prompts | Markdown + share link |
-| Coding agent — Implementation | Complete chat history |
-| Coding agent — Audits and bug fixes | Complete chat history |
-| Any other AI used for FillingLens | Complete chat history |
-
-For coding agents such as Antigravity or Cursor, use their available conversation export functionality. The exact method depends on which editor and version you're using.
-
-## Step 5 — Add the files to GitHub
-
-Your repository should look something like this:
-
-```text
-FillingLens/
-├── ai-chats/
-│   ├── chatgpt-fillinglens.md
-│   ├── implementation-chat.md
-│   └── audit-and-fixes-chat.md
-├── src/
-├── public/
-├── docs/
-├── README.md
-└── package.json
-```
-
-Then push the files:
-
-```bash
-git add ai-chats/
-git commit -m "Add AI conversation exports for FileSure assessment"
-git push
-```
-
-## Important things to verify before submission
-
-| Check | Required |
-|---|---|
-| Complete user prompts included | Yes |
-| Complete AI responses included | Yes |
-| Conversations unedited | Yes |
-| Markdown format | Yes |
-| Files accessible in public GitHub repository | Yes |
-| Share links accessible without your account | Yes |
-| Maximum share links in submission form | 10 |
-
-Also check that the conversations do not contain passwords, API keys or other sensitive information before making them public.
-
-**Don't ask ChatGPT to regenerate this conversation as a Markdown file.** FileSure explicitly prohibits that because it would be a reconstruction rather than a genuine export.
-
-The browser extension method is the most straightforward approach for your ChatGPT conversation. You don't need to export your entire ChatGPT account history—only the conversations related to FillingLens.
-
----
-
-If you want, I can:
-
-- Implement Phase 2A validation engine
-- Start Phase 2B normalization engine
-- Begin Phase 2C independent audit
+I haven't verified your latest UI or deployment, so complete the final checks before submitting.
